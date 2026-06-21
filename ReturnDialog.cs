@@ -188,17 +188,18 @@ namespace StoreSystem.Desktop
 
         private async Task LoadAsync()
         {
-            var (ok, _, value) = await ApiClient.GetDetailedAsync<ReturnableOrderDto>(
+            var (ok, status, value) = await ApiClient.GetDetailedAsync<ReturnableOrderDto>(
                 $"api/Returns/order/{_order.Id}");
 
-            if (!ok || value == null)
+            if ((!ok || value == null) && status != -1)
             {
                 _statusText.Text = "❌ Chek ma'lumotini yuklab bo'lmadi. Server eski versiyada bo'lishi mumkin.";
                 _statusText.Foreground = DialogKit.Red;
                 return;
             }
 
-            _data = value;
+            // OFFLINE bo'lsa (status -1, value null) — chek ma'lumotini joriy buyurtmadan quramiz.
+            _data = value ?? BuildOfflineReturnable();
             _linesPanel.Children.Clear();
             _rows.Clear();
 
@@ -377,23 +378,39 @@ namespace StoreSystem.Desktop
             _confirmBtn.IsEnabled = false;
             _confirmBtn.Content = "⏳  Saqlanmoqda...";
 
+            string retOpId = Guid.NewGuid().ToString();
             try
             {
+                // Offline bo'lsa — vozvratni lokal navbatga yozamiz (server javobini kutmaymiz).
+                if (!ApiClient.IsOnline)
+                {
+                    CompleteOfflineReturn(retOpId);
+                    return;
+                }
+
                 var bodyReq = new
                 {
                     OrderId = _order.Id,
                     CashierId = _cashier.Id,
                     RefundType = _refundType,
                     Reason = string.IsNullOrWhiteSpace(_reasonBox.Text) ? null : _reasonBox.Text.Trim(),
-                    Items = items
+                    Items = items,
+                    ClientOpId = retOpId,
+                    OccurredAt = DateTime.Now,
+                    Device = OfflineStore.MachineName()
                 };
 
-                var (ok, _, respBody) = await ApiClient.PostDetailedAsync("api/Returns", bodyReq);
+                var (ok, status, respBody) = await ApiClient.PostDetailedAsync("api/Returns", bodyReq);
                 if (ok)
                 {
                     CreatedReturn = Newtonsoft.Json.JsonConvert.DeserializeObject<ReturnDto>(respBody);
                     DialogResult = true;
                     Close();
+                }
+                else if (status < 0 || !ApiClient.IsOnline)
+                {
+                    // So'rov paytida aloqa uzildi — vozvratni offline saqlaymiz (YO'QOTMAYMIZ).
+                    CompleteOfflineReturn(retOpId);
                 }
                 else
                 {
@@ -410,6 +427,121 @@ namespace StoreSystem.Desktop
                 _confirmBtn.IsEnabled = true;
                 _confirmBtn.Content = "↩️  Qaytarish va saqlash";
             }
+        }
+
+        // OFFLINE uchun: chek qaytarish ma'lumotini joriy (keshlangan) buyurtmadan quramiz.
+        // Per-item oldingi qaytarishlar serverga bog'liq — offline noma'lum, shuning uchun
+        // "mumkin = olingan" deb olamiz. Server SINXRONda yakuniy tekshiradi (agar oshib
+        // ketsa, amal "failed" ro'yxatiga tushadi — jimgina yo'qolmaydi).
+        private ReturnableOrderDto BuildOfflineReturnable()
+        {
+            double netTotal = Math.Max(0, _order.TotalSum - _order.ReturnedSum);
+            return new ReturnableOrderDto
+            {
+                OrderId = _order.Id,
+                ClientId = _order.Client?.Id,
+                ClientName = _order.Client?.Name ?? "Naqd xaridor",
+                ClientDebt = _order.Client?.DebtBalance ?? 0,
+                PaymentType = _order.PaymentType,
+                TotalSum = _order.TotalSum,
+                PaidSum = _order.PaidSum,
+                ReturnedSum = _order.ReturnedSum,
+                OrderDebtRemaining = Math.Max(0, netTotal - _order.PaidSum),
+                CreatedAt = _order.CreatedAt,
+                Lines = _order.Items.Select(it => new ReturnableLineDto
+                {
+                    OrderItemId = it.Id,
+                    ProductId = it.ProductId,
+                    ProductName = it.Product?.Name ?? $"#{it.ProductId}",
+                    Unit = it.Product?.Unit ?? "dona",
+                    Price = it.Price,
+                    Purchased = it.Quantity,
+                    AlreadyReturned = 0,
+                    Returnable = it.Quantity
+                }).ToList()
+            };
+        }
+
+        // OFFLINE vozvrat — navbatga yozadi, keshdagi stokni oshiradi (mahsulot omborga
+        // qaytdi) va lokal vozvrat chekini quradi. Server qaytganda avtomatik yuboriladi.
+        private void CompleteOfflineReturn(string opId)
+        {
+            var selected = _rows.Where(r => r.Qty > 0).ToList();
+            if (selected.Count == 0) return;
+
+            var items = selected.Select(r => new { OrderItemId = r.Line.OrderItemId, Quantity = r.Qty }).ToList();
+            var bodyReq = new
+            {
+                OrderId = _order.Id,
+                CashierId = _cashier.Id,
+                RefundType = _refundType,
+                Reason = string.IsNullOrWhiteSpace(_reasonBox.Text) ? null : _reasonBox.Text.Trim(),
+                Items = items,
+                ClientOpId = opId,
+                OccurredAt = DateTime.Now,
+                Device = OfflineStore.MachineName()
+            };
+
+            OfflineStore.Enqueue(new OfflineOp
+            {
+                OperationId = opId,
+                Kind = "Return",
+                Url = "api/Returns",
+                PayloadJson = Newtonsoft.Json.JsonConvert.SerializeObject(bodyReq),
+                Amount = selected.Sum(r => r.Qty * r.Line.Price),
+                Summary = $"Vozvrat — chek #{_order.Id}"
+            });
+
+            // Mahsulot omborga qaytdi — keshdagi stokni oshiramiz.
+            OfflineStore.AddLocalStock(selected.Select(r => (r.Line.ProductId, r.Qty)));
+
+            // Lokal vozvrat cheki (server raqamisiz) — chek chiqarish uchun.
+            CreatedReturn = BuildLocalReturn(selected);
+            DialogResult = true;
+            Close();
+        }
+
+        private ReturnDto BuildLocalReturn(List<LineRow> selected)
+        {
+            double total = Math.Round(selected.Sum(r => r.Qty * r.Line.Price));
+
+            double debtReduce = 0;
+            if (_data != null && _data.ClientId.HasValue && _data.OrderDebtRemaining > 0.5)
+                debtReduce = Math.Round(Math.Max(0, Math.Min(total, Math.Min(_data.OrderDebtRemaining, _data.ClientDebt))));
+
+            double cashRefundable = Math.Max(0, total - debtReduce);
+            double cashRefund = 0, cardRefund = 0;
+            if (_refundType.Equals("Card", StringComparison.OrdinalIgnoreCase)) cardRefund = cashRefundable;
+            else cashRefund = cashRefundable;
+
+            string finalType = (debtReduce > 0.5 && cashRefundable > 0.5) ? "Mixed"
+                : debtReduce > 0.5 ? "Debt"
+                : cardRefund > 0.5 ? "Card" : "Cash";
+
+            return new ReturnDto
+            {
+                Id = 0,
+                OrderId = _order.Id,
+                ClientId = _order.Client?.Id,
+                Client = _order.Client,
+                Cashier = _cashier,
+                TotalSum = total,
+                DebtReduced = debtReduce,
+                CashRefund = cashRefund,
+                CardRefund = cardRefund,
+                RefundType = finalType,
+                Reason = string.IsNullOrWhiteSpace(_reasonBox.Text) ? null : _reasonBox.Text.Trim(),
+                CreatedAt = DateTime.Now,
+                Items = selected.Select(r => new ReturnItemDto
+                {
+                    OrderItemId = r.Line.OrderItemId,
+                    ProductId = r.Line.ProductId,
+                    Quantity = r.Qty,
+                    Price = r.Line.Price,
+                    Product = OfflineStore.FindById(r.Line.ProductId)
+                              ?? new ProductDto { Id = r.Line.ProductId, Name = r.Line.ProductName, SellPricePiece = r.Line.Price }
+                }).ToList()
+            };
         }
 
         // Bitta mahsulot qatori holati (tanlangan miqdor)

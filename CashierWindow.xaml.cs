@@ -225,14 +225,14 @@ namespace StoreSystem.Desktop
                 if (TxtOfflineTitle != null) TxtOfflineTitle.Text = "Server bilan aloqa yo'q — offline rejim";
                 if (TxtOfflineSub != null)
                     TxtOfflineSub.Text = pending > 0
-                        ? $"Sotuv davom etyapti. {pending} ta sotuv saqlandi — server qaytganda avtomatik yuboriladi."
-                        : "Naqd sotuv davom etyapti. Aloqa tiklanishi bilan avtomatik sinxronlanadi.";
+                        ? $"Ish davom etyapti. {pending} ta amal saqlandi — server qaytganda avtomatik yuboriladi."
+                        : "Barcha amallar offline davom etyapti. Aloqa tiklanishi bilan avtomatik sinxronlanadi.";
                 BannerOffline.Visibility = Visibility.Visible;
             }
             else if (pending > 0)
             {
-                if (TxtOfflineTitle != null) TxtOfflineTitle.Text = "Offline sotuvlar yuborilmoqda...";
-                if (TxtOfflineSub != null) TxtOfflineSub.Text = $"{pending} ta sotuv serverga sinxronlanmoqda.";
+                if (TxtOfflineTitle != null) TxtOfflineTitle.Text = "Offline amallar yuborilmoqda...";
+                if (TxtOfflineSub != null) TxtOfflineSub.Text = $"{pending} ta amal serverga sinxronlanmoqda.";
                 BannerOffline.Visibility = Visibility.Visible;
             }
             else
@@ -376,28 +376,41 @@ namespace StoreSystem.Desktop
         // ════════════════════════════════════════════════════
         private void CompleteOfflineSale(string opId)
         {
-            var sale = new OfflineSale
+            var soldAt = DateTime.Now;
+            double total = _scanCart.Sum(l => l.Quantity * l.UnitPrice);
+
+            // Serverga yuboriladigan AYNAN shu so'rov tanasi (Offline=true — sotuv
+            // allaqachon bo'lib o'tgani uchun stok yetmasa ham server qabul qiladi).
+            var body = new
             {
-                OperationId = opId,
-                SoldAt = DateTime.Now,
                 CashierId = _currentUser.Id,
                 PaymentType = "Cash",
-                CashAmount = 0,
-                CardAmount = 0,
-                Items = _scanCart.Select(l => new OfflineSaleItem
+                ClientOpId = opId,
+                SoldAt = soldAt,
+                Offline = true,
+                Device = OfflineStore.MachineName(),
+                Items = _scanCart.Select(l => new
                 {
                     ProductId = l.Product.Id,
-                    Name = l.Product.Name,
                     Quantity = l.Quantity,
                     Price = l.UnitPrice
                 }).ToList()
             };
 
-            OfflineStore.Enqueue(sale);
-            OfflineStore.ReduceLocalStock(sale.Items.Select(i => (i.ProductId, i.Quantity)));
+            OfflineStore.Enqueue(new OfflineOp
+            {
+                OperationId = opId,
+                Kind = "QuickSell",
+                Url = "api/Orders/quicksell",
+                PayloadJson = Newtonsoft.Json.JsonConvert.SerializeObject(body),
+                Amount = total,
+                Summary = "Tezkor sotuv (naqd)"
+            });
+
+            OfflineStore.ReduceLocalStock(_scanCart.Select(l => (l.Product.Id, l.Quantity)));
 
             // Lokal chek (server raqamisiz) — kassir mijozga chek bera olsin.
-            ShowReceipt(BuildLocalOrder(sale), sale.Total, 0, 0, "Cash", 0);
+            ShowReceipt(BuildLocalQuickSellOrder(soldAt, total), total, 0, 0, "Cash", 0);
 
             _scanCart.Clear();
             UpdateScanTotals();
@@ -409,28 +422,27 @@ namespace StoreSystem.Desktop
             TxtScanInput.Focus();
         }
 
-        // Offline sotuvdan chek ko'rsatish uchun vaqtinchalik OrderDto quramiz (server Id'siz).
-        private OrderDto BuildLocalOrder(OfflineSale sale)
+        // Offline tezkor sotuvdan chek ko'rsatish uchun vaqtinchalik OrderDto quramiz (server Id'siz).
+        private OrderDto BuildLocalQuickSellOrder(DateTime soldAt, double total)
         {
             return new OrderDto
             {
                 Id = 0,                       // offline — server raqami hali yo'q
-                TotalSum = sale.Total,
-                PaidSum = sale.Total,
+                TotalSum = total,
+                PaidSum = total,
                 Status = "Paid",
                 PaymentType = "Cash",
-                CashAmount = sale.Total,
+                CashAmount = total,
                 CardAmount = 0,
-                CreatedAt = sale.SoldAt,
+                CreatedAt = soldAt,
                 Cashier = _currentUser,
-                Items = sale.Items.Select(i => new OrderItemDto
+                Items = _scanCart.Select(l => new OrderItemDto
                 {
-                    ProductId = i.ProductId,
-                    Quantity = i.Quantity,
-                    Price = i.Price,
-                    OriginalPrice = i.Price,
-                    Product = OfflineStore.FindById(i.ProductId)
-                              ?? new ProductDto { Id = i.ProductId, Name = i.Name, SellPricePiece = i.Price }
+                    ProductId = l.Product.Id,
+                    Quantity = l.Quantity,
+                    Price = l.UnitPrice,
+                    OriginalPrice = l.UnitPrice,
+                    Product = l.Product
                 }).ToList()
             };
         }
@@ -617,18 +629,20 @@ namespace StoreSystem.Desktop
                 // Qisqa timeout bilan so'raymiz — server uxlab qolsa tez "offline" deb biladi.
                 var (ok, fetched) = await ApiClient.TryGetAsync<List<OrderDto>>("api/Orders/pending");
 
-                if (!ok)
+                List<OrderDto> orders;
+                if (ok)
                 {
-                    // Aloqa yo'q — ekrandagi ma'lumotni O'CHIRMAYMIZ (eski ro'yxat tursin),
-                    // banner ko'rsatamiz va jim qaytamiz. Hech qanday xato oynasi chiqmaydi.
-                    RefreshConnBanner();
-                    return;
+                    orders = fetched ?? new List<OrderDto>();
+                    OfflineStore.SavePendingOrders(orders);   // offline uchun keshga saqlaymiz
+                }
+                else
+                {
+                    // OFFLINE — oxirgi keshlangan kutilayotgan buyurtmalarni ko'rsatamiz, shunda
+                    // kassir ularga offline TO'LOV/CHEGIRMA qila oladi. Hech narsa o'chmaydi.
+                    orders = OfflineStore.PendingOrders;
                 }
 
-                // Aloqa bor — banner holatini yangilaymiz (kutilayotgan offline sotuv bo'lsa ko'rinadi)
                 RefreshConnBanner();
-
-                var orders = fetched ?? new List<OrderDto>();
 
                 // ── O'zgarishni aniqlash ──
                 var currentIds = orders.Select(o => o.Id).ToHashSet();
@@ -1064,6 +1078,10 @@ namespace StoreSystem.Desktop
             // Serverga: buyurtmaga ketadigan qism (ortiqcha pul qaytim/qarz emas)
             double paidToServer = Math.Min(received, total);
 
+            // Har bir to'lovga YAGONA identifikator — onlayn/offline idempotentlik uchun
+            // (server bir xil opId'ni IKKI MARTA qo'llamaydi).
+            string payOpId = Guid.NewGuid().ToString();
+
             // Aralash to'lovda naqd/plastik qismlarini ham yuboramiz
             double cashSend = 0, cardSend = 0;
             if (_paymentType == "Mixed")
@@ -1080,6 +1098,14 @@ namespace StoreSystem.Desktop
 
             try
             {
+                // Offline bo'lsa — darhol lokal navbatga (server javobini 20s kutmaymiz).
+                if (!ApiClient.IsOnline)
+                {
+                    CompleteOfflinePay(payOpId, paidToServer, oldDebtPaid, cashSend, cardSend,
+                                       received, change, orderDebt);
+                    return;
+                }
+
                 var result = await ApiClient.PostAsync<OrderDto>(
                     $"api/Orders/{_selectedOrder.Id}/pay",
                     new
@@ -1089,7 +1115,10 @@ namespace StoreSystem.Desktop
                         CashierId = _currentUser.Id,
                         DebtPaymentSum = oldDebtPaid,
                         CashAmount = cashSend,
-                        CardAmount = cardSend
+                        CardAmount = cardSend,
+                        ClientOpId = payOpId,
+                        OccurredAt = DateTime.Now,
+                        Device = OfflineStore.MachineName()
                     });
 
                 if (result != null)
@@ -1104,6 +1133,12 @@ namespace StoreSystem.Desktop
                     ShowEmpty();
                     LoadOrders();
                 }
+                else if (!ApiClient.IsOnline)
+                {
+                    // So'rov paytida aloqa uzildi — to'lovni offline saqlaymiz (YO'QOTMAYMIZ).
+                    CompleteOfflinePay(payOpId, paidToServer, oldDebtPaid, cashSend, cardSend,
+                                       received, change, orderDebt);
+                }
                 else
                 {
                     MessageBox.Show(
@@ -1115,16 +1150,68 @@ namespace StoreSystem.Desktop
                         ApiClient.IsOnline ? MessageBoxImage.Error : MessageBoxImage.Warning);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Server xatosi: {ex.Message}", "Xato",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                // Kutilmagan xato — to'lovni offline saqlaymiz (idempotentlik himoyalaydi).
+                CompleteOfflinePay(payOpId, paidToServer, oldDebtPaid, cashSend, cardSend,
+                                   received, change, orderDebt);
             }
             finally
             {
                 BtnPay.IsEnabled = true;
                 BtnPay.Content = "🧾   CHEK CHIQARISH VA TO'LOV";
             }
+        }
+
+        // Offline TO'LOV — buyurtmaga to'lovni lokal navbatga yozadi, chekni ko'rsatadi,
+        // keshdagi stokni kamaytiradi va kutilayotgan ro'yxatdan olib tashlaydi. Server
+        // qaytganda PushPendingAsync uni avtomatik yuboradi (idempotent — ikkilanmaydi).
+        private void CompleteOfflinePay(string opId, double paidToServer, double oldDebtPaid,
+                                        double cashSend, double cardSend, double received,
+                                        double change, double orderDebt)
+        {
+            if (_selectedOrder == null || _paymentType == null) return;
+            int orderId = _selectedOrder.Id;
+
+            var body = new
+            {
+                PaidSum = paidToServer,
+                PaymentType = _paymentType,
+                CashierId = _currentUser.Id,
+                DebtPaymentSum = oldDebtPaid,
+                CashAmount = cashSend,
+                CardAmount = cardSend,
+                ClientOpId = opId,
+                OccurredAt = DateTime.Now,
+                Device = OfflineStore.MachineName()
+            };
+
+            OfflineStore.Enqueue(new OfflineOp
+            {
+                OperationId = opId,
+                Kind = "Pay",
+                Url = $"api/Orders/{orderId}/pay",
+                PayloadJson = Newtonsoft.Json.JsonConvert.SerializeObject(body),
+                Amount = paidToServer,
+                Summary = $"Buyurtma #{orderId} to'lovi"
+            });
+
+            // To'lov stokni kamaytiradi (kutilayotgan buyurtma stoki to'lov paytida kamayadi).
+            if (_selectedOrder.Items != null)
+                OfflineStore.ReduceLocalStock(_selectedOrder.Items.Select(i => (i.ProductId, i.Quantity)));
+
+            double clientPrevDebt = _selectedOrder.Client?.DebtBalance ?? 0;
+
+            // Chekni ko'rsatish / chop etish (offline ham mijozga chek beriladi).
+            ShowReceipt(_selectedOrder, received, change, orderDebt, _paymentType, clientPrevDebt, oldDebtPaid);
+
+            // Endi to'langan — keshdagi kutilayotgan ro'yxatdan olib tashlaymiz.
+            OfflineStore.RemovePendingOrderLocal(orderId);
+
+            _selectedOrder = null;
+            ShowEmpty();
+            RefreshConnBanner();
+            LoadOrders();
         }
 
         // Mijoz qarz/tarix oynasini ochish (kassir mijozga tushuntirib beradi)
@@ -1163,18 +1250,34 @@ namespace StoreSystem.Desktop
                 .Select(r => new { ItemId = r.ItemId, NewPrice = r.NewPrice })
                 .ToList();
 
+            // Har bir chegirmaga YAGONA identifikator — onlayn/offline idempotentlik uchun.
+            string discOpId = Guid.NewGuid().ToString();
+
             BtnDiscount.IsEnabled = false;
             try
             {
+                // Offline bo'lsa — chegirmani lokal qo'llaymiz va navbatga yozamiz.
+                if (!ApiClient.IsOnline)
+                {
+                    CompleteOfflineDiscount(discOpId, dlg.Result);
+                    return;
+                }
+
                 var updated = await ApiClient.PostAsync<OrderDto>(
                     $"api/Orders/{_selectedOrder.Id}/discount",
-                    new { Items = items });
+                    new { Items = items, ClientOpId = discOpId });
 
                 if (updated != null)
                 {
                     _selectedOrder = updated;
+                    OfflineStore.UpsertPendingOrderLocal(updated);
                     ShowDetail(updated);   // narxlar va JAMI yangilanadi
                     LoadOrders();          // ro'yxatdagi karta summasi ham yangilanadi
+                }
+                else if (!ApiClient.IsOnline)
+                {
+                    // So'rov paytida aloqa uzildi — chegirmani offline qo'llaymiz (YO'QOTMAYMIZ).
+                    CompleteOfflineDiscount(discOpId, dlg.Result);
                 }
                 else
                 {
@@ -1192,6 +1295,48 @@ namespace StoreSystem.Desktop
             {
                 BtnDiscount.IsEnabled = true;
             }
+        }
+
+        // Offline CHEGIRMA — narxlarni lokal qo'llaydi (server bilan bir xil mantiq),
+        // navbatga yozadi va keshdagi kutilayotgan buyurtmani yangilaydi. Server
+        // qaytganda PushPendingAsync uni avtomatik yuboradi (idempotent).
+        private void CompleteOfflineDiscount(string opId, List<DiscountResultItem> result)
+        {
+            if (_selectedOrder == null) return;
+            int orderId = _selectedOrder.Id;
+
+            var items = result.Select(r => new { ItemId = r.ItemId, NewPrice = r.NewPrice }).ToList();
+            var body = new { Items = items, ClientOpId = opId };
+
+            OfflineStore.Enqueue(new OfflineOp
+            {
+                OperationId = opId,
+                Kind = "Discount",
+                Url = $"api/Orders/{orderId}/discount",
+                PayloadJson = Newtonsoft.Json.JsonConvert.SerializeObject(body),
+                Amount = 0,
+                Summary = $"Buyurtma #{orderId} chegirmasi"
+            });
+
+            // Lokal: narxlarni va JAMI ni serverdagi mantiq bilan bir xil yangilaymiz.
+            if (_selectedOrder.Items != null)
+            {
+                foreach (var r in result)
+                {
+                    var it = _selectedOrder.Items.FirstOrDefault(i => i.Id == r.ItemId);
+                    if (it == null) continue;
+                    if (it.OriginalPrice < 0.5) it.OriginalPrice = it.Price;
+                    double np = Math.Round(r.NewPrice);
+                    if (np < 0) np = 0;
+                    if (np > it.OriginalPrice) np = it.OriginalPrice;
+                    it.Price = np;
+                }
+                _selectedOrder.TotalSum = Math.Round(_selectedOrder.Items.Sum(i => i.Price * i.Quantity));
+            }
+
+            OfflineStore.UpsertPendingOrderLocal(_selectedOrder);
+            ShowDetail(_selectedOrder);
+            RefreshConnBanner();
         }
 
         // ════════════════════════════════════════════════════
@@ -1447,13 +1592,22 @@ namespace StoreSystem.Desktop
             var to = DpHistTo.SelectedDate ?? DateTime.Today;
 
             var orders = await ApiClient.GetAsync<List<OrderDto>>(
-                $"api/Orders/history?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}") ?? new List<OrderDto>();
+                $"api/Orders/history?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
 
-            // Faqat shu kassir qayta ishlagan (to'lovni qabul qilgan) sotuvlar
-            _historyOrders = orders
-                .Where(o => o.Cashier != null && o.Cashier.Id == _currentUser.Id)
-                .OrderByDescending(o => o.CreatedAt)
-                .ToList();
+            if (orders != null)
+            {
+                // Faqat shu kassir qayta ishlagan (to'lovni qabul qilgan) sotuvlar
+                _historyOrders = orders
+                    .Where(o => o.Cashier != null && o.Cashier.Id == _currentUser.Id)
+                    .OrderByDescending(o => o.CreatedAt)
+                    .ToList();
+                OfflineStore.SaveHistory(_historyOrders);   // offline vozvrat uchun keshlaymiz
+            }
+            else
+            {
+                // OFFLINE — keshlangan tarixni ko'rsatamiz (kassir vozvrat qila olsin)
+                _historyOrders = OfflineStore.History;
+            }
 
             DgHistory.ItemsSource = _historyOrders;
             TxtHistEmpty.Visibility = _historyOrders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

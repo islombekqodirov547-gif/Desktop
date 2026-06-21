@@ -262,9 +262,27 @@ namespace StoreSystem.Desktop
             return await res.Content.ReadAsStringAsync();
         }
 
-        // POST qilib, natijani batafsil qaytaradi: muvaffaqiyat, HTTP status va javob matni.
-        public static async Task<(bool ok, int status, string body)> PostDetailedAsync(string url, object? body = null)
+        // Tayyor JSON matnni (tanani) to'g'ridan-to'g'ri POST qiladi. Offline navbatni
+        // qayta yuborishda ishlatiladi — amal qanday saqlangan bo'lsa, aynan shunday yuboriladi.
+        public static async Task<(bool ok, int status, string body)> PostJsonAsync(string url, string json)
         {
+            try
+            {
+                var content = new StringContent(json ?? "{}", Encoding.UTF8, "application/json");
+                var res = await _http.PostAsync(url, content);
+                MarkOnline();
+                var body = await res.Content.ReadAsStringAsync();
+                return (res.IsSuccessStatusCode, (int)res.StatusCode, body);
+            }
+            catch (Exception ex)
+            {
+                MarkOffline();
+                return (false, -1, ex.Message);
+            }
+        }
+
+        // POST qilib, natijani batafsil qaytaradi: muvaffaqiyat, HTTP status va javob matni.
+        public static async Task<(bool ok, int status, string body)> PostDetailedAsync(string url, object? body = null)        {
             try
             {
                 var json = body != null ? JsonConvert.SerializeObject(body) : "{}";
