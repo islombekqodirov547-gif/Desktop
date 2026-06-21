@@ -658,7 +658,9 @@
 				<StackPanel Grid.ColumnSpan="2" Orientation="Horizontal"
                             HorizontalAlignment="Right" VerticalAlignment="Top"
                             Margin="0,14,16,0">
-					<Button Content="🖧 Server" Style="{StaticResource GhostButton}" Width="92"
+					<Button Content="🖥 Ekran" Style="{StaticResource GhostButton}" Width="86"
+                            ToolTip="Ekran o'lchamini sozlash" Click="BtnDisplaySettings_Click"/>
+					<Button Content="🖧 Server" Style="{StaticResource GhostButton}" Width="92" Margin="6,0,0,0"
                             ToolTip="Server manzilini sozlash" Click="BtnServerSettings_Click"/>
 					<Button x:Name="BtnTheme" Content="☀" Style="{StaticResource GhostButton}" Margin="6,0,0,0"
                             ToolTip="Tungi / kunduzgi rejim"/>
