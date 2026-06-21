@@ -23,6 +23,9 @@ namespace StoreSystem.Desktop
         private readonly DispatcherTimer _refreshTimer;
         private List<OrderDto> _historyOrders = new();
 
+        // Avtomatik yangilash (timer) ustma-ust ishlab ketmasligi uchun qulf.
+        private bool _ordersLoading;
+
         // Tezkor sotuv (skaner) savati
         private readonly ObservableCollection<ScanCartLine> _scanCart = new();
 
@@ -75,6 +78,9 @@ namespace StoreSystem.Desktop
                 _cardThemeHooked = true;
             }
             ScreenFit.Apply(this); // Normal holatga o'tganda ham monitorga moslaydi
+            // Kontentni monitor o'lchamiga proporsional moslaydi — kichik ekranda
+            // (masalan 1024x768 monobloklar) butun panel sig'adi, hech narsa kesilmaydi.
+            ScreenFit.ApplyAutoScale(this, RootScaleT, 1320, 820);
             _currentUser = user;
             TxtCashierName.Text = $"👤 {user.FullName}";
 
@@ -105,6 +111,30 @@ namespace StoreSystem.Desktop
 
             ShowEmpty();
             LoadOrders();
+
+            // Server bilan aloqa uzilsa/tiklansa — banner ko'rsatamiz/yashiramiz
+            // (MessageBox chiqarmaymiz, ekran "daraq-daraq" qilmaydi).
+            ApiClient.ConnectivityChanged += OnConnectivityChanged;
+            this.Closed += (_, _) => ApiClient.ConnectivityChanged -= OnConnectivityChanged;
+        }
+
+        // ApiClient'dan aloqa holati o'zgarganda (boshqa thread'dan ham) chaqirilishi
+        // mumkin — shuning uchun UI'ni Dispatcher orqali yangilaymiz.
+        private void OnConnectivityChanged(bool online)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => OnConnectivityChanged(online)));
+                return;
+            }
+            SetOfflineBanner(!online);
+        }
+
+        // Offline bannerni ko'rsatadi/yashiradi.
+        private void SetOfflineBanner(bool show)
+        {
+            if (BannerOffline == null) return;
+            BannerOffline.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // ════════════════════════════════════════════════════
@@ -338,8 +368,11 @@ namespace StoreSystem.Desktop
                 }
                 else
                 {
-                    string msg = string.IsNullOrWhiteSpace(respBody) ? "Sotuvda xatolik." : respBody;
-                    MessageBox.Show(msg, "Xato", MessageBoxButton.OK, MessageBoxImage.Error);
+                    string msg = !ApiClient.IsOnline
+                        ? "Server bilan aloqa yo'q. Sotuv saqlanmadi.\n\nServer kompyuteri yoniqligini va tarmoqni tekshiring."
+                        : (string.IsNullOrWhiteSpace(respBody) ? "Sotuvda xatolik." : respBody);
+                    MessageBox.Show(msg, ApiClient.IsOnline ? "Xato" : "Aloqa yo'q",
+                        MessageBoxButton.OK, ApiClient.IsOnline ? MessageBoxImage.Error : MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
@@ -359,52 +392,78 @@ namespace StoreSystem.Desktop
         // ════════════════════════════════════════════════════
         private async void LoadOrders()
         {
-            int? keepId = _selectedOrder?.Id;
-            var orders = await ApiClient.GetAsync<List<OrderDto>>("api/Orders/pending") ?? new List<OrderDto>();
-
-            // ── O'zgarishni aniqlash ──
-            var currentIds = orders.Select(o => o.Id).ToHashSet();
-            bool setChanged = !currentIds.SetEquals(_knownOrderIds);
-
-            // Yangi buyurtma kelganini aniqlash (ovoz + bildirishnoma)
-            if (_initialOrdersLoaded && setChanged)
+            // Ustma-ust ishlamasin (timer 3 soniyada bir marta, lekin server sekin
+            // javob bersa avvalgisi tugamasdan keyingisi boshlanib ketmasin).
+            if (_ordersLoading) return;
+            _ordersLoading = true;
+            try
             {
-                int newCount = orders.Count(o => !_knownOrderIds.Contains(o.Id));
-                if (newCount > 0)
-                    NotifyNewOrders(newCount);
-            }
+                int? keepId = _selectedOrder?.Id;
 
-            // Faqat o'zgarish bo'lsa ro'yxatni qayta chizamiz (bekorga miltillamasligi uchun)
-            if (!_initialOrdersLoaded || setChanged)
-            {
-                // Handler o'chirilgan holatda tanlovni tiklaymiz — shunda to'lov maydoni
-                // (kassir kiritayotgan summa) qayta yuklanmaydi/o'chmaydi.
-                LbOrders.SelectionChanged -= LbOrders_SelectionChanged;
-                LbOrders.ItemsSource = orders;
+                // Qisqa timeout bilan so'raymiz — server uxlab qolsa tez "offline" deb biladi.
+                var (ok, fetched) = await ApiClient.TryGetAsync<List<OrderDto>>("api/Orders/pending");
 
-                if (keepId != null)
+                if (!ok)
                 {
-                    var again = orders.FirstOrDefault(o => o.Id == keepId);
-                    if (again != null)
-                    {
-                        LbOrders.SelectedItem = again;   // ShowDetail chaqirilmaydi (handler o'chiq)
-                    }
-                    else
-                    {
-                        // Tanlangan buyurtma to'langan/yo'qolgan — bo'sh holatga o'tamiz
-                        _selectedOrder = null;
-                        ShowEmpty();
-                    }
+                    // Aloqa yo'q — ekrandagi ma'lumotni O'CHIRMAYMIZ (eski ro'yxat tursin),
+                    // banner ko'rsatamiz va jim qaytamiz. Hech qanday xato oynasi chiqmaydi.
+                    SetOfflineBanner(true);
+                    return;
                 }
 
-                LbOrders.SelectionChanged += LbOrders_SelectionChanged;
+                // Aloqa bor — banner yashiriladi
+                SetOfflineBanner(false);
 
-                TxtOrdersCount.Text = orders.Count.ToString();
-                TxtNoOrders.Visibility = orders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                var orders = fetched ?? new List<OrderDto>();
+
+                // ── O'zgarishni aniqlash ──
+                var currentIds = orders.Select(o => o.Id).ToHashSet();
+                bool setChanged = !currentIds.SetEquals(_knownOrderIds);
+
+                // Yangi buyurtma kelganini aniqlash (ovoz + bildirishnoma)
+                if (_initialOrdersLoaded && setChanged)
+                {
+                    int newCount = orders.Count(o => !_knownOrderIds.Contains(o.Id));
+                    if (newCount > 0)
+                        NotifyNewOrders(newCount);
+                }
+
+                // Faqat o'zgarish bo'lsa ro'yxatni qayta chizamiz (bekorga miltillamasligi uchun)
+                if (!_initialOrdersLoaded || setChanged)
+                {
+                    // Handler o'chirilgan holatda tanlovni tiklaymiz — shunda to'lov maydoni
+                    // (kassir kiritayotgan summa) qayta yuklanmaydi/o'chmaydi.
+                    LbOrders.SelectionChanged -= LbOrders_SelectionChanged;
+                    LbOrders.ItemsSource = orders;
+
+                    if (keepId != null)
+                    {
+                        var again = orders.FirstOrDefault(o => o.Id == keepId);
+                        if (again != null)
+                        {
+                            LbOrders.SelectedItem = again;   // ShowDetail chaqirilmaydi (handler o'chiq)
+                        }
+                        else
+                        {
+                            // Tanlangan buyurtma to'langan/yo'qolgan — bo'sh holatga o'tamiz
+                            _selectedOrder = null;
+                            ShowEmpty();
+                        }
+                    }
+
+                    LbOrders.SelectionChanged += LbOrders_SelectionChanged;
+
+                    TxtOrdersCount.Text = orders.Count.ToString();
+                    TxtNoOrders.Visibility = orders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                }
+
+                _knownOrderIds = currentIds;
+                _initialOrdersLoaded = true;
             }
-
-            _knownOrderIds = currentIds;
-            _initialOrdersLoaded = true;
+            finally
+            {
+                _ordersLoading = false;
+            }
         }
 
         // Yangi buyurtma kelganda ovoz chiqarib, ekranda bildirishnoma ko'rsatamiz
@@ -833,8 +892,13 @@ namespace StoreSystem.Desktop
                 }
                 else
                 {
-                    MessageBox.Show("Xatolik yuz berdi!", "Xato",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        ApiClient.IsOnline
+                            ? "Xatolik yuz berdi!"
+                            : "Server bilan aloqa yo'q. To'lov saqlanmadi.\n\nServer kompyuteri yoniqligini va tarmoq ulanishini tekshiring, so'ng qayta urinib ko'ring.",
+                        ApiClient.IsOnline ? "Xato" : "Aloqa yo'q",
+                        MessageBoxButton.OK,
+                        ApiClient.IsOnline ? MessageBoxImage.Error : MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)

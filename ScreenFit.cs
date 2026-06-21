@@ -72,9 +72,25 @@ namespace StoreSystem.Desktop
                 double availH = w.ActualHeight;
                 if (availW <= 0 || availH <= 0) return;
 
-                double s = Math.Min(availW / designW, availH / designH);
-                if (s < minScale) s = minScale;
-                if (s > maxScale) s = maxScale;
+                // Ekranga sig'adigan eng katta masshtab (hech narsa kesilmaydi).
+                double fit = Math.Min(availW / designW, availH / designH);
+
+                double s;
+                if (DisplaySettings.Manual)
+                {
+                    // Foydalanuvchi tanlagan masshtab — lekin "fit" dan oshmaydi
+                    // (shunda hech qachon ekrandan chiqib/kesilib ketmaydi).
+                    s = Math.Min(DisplaySettings.Scale, fit);
+                    if (s < 0.40) s = 0.40;
+                    if (s > 1.50) s = 1.50;
+                }
+                else
+                {
+                    // Avtomatik: sig'dirib, lekin kattada 1.0 dan oshirmaymiz.
+                    s = fit;
+                    if (s < minScale) s = minScale;
+                    if (s > maxScale) s = maxScale;
+                }
 
                 if (Math.Abs(scale.ScaleX - s) > 0.001)
                 {
@@ -86,6 +102,38 @@ namespace StoreSystem.Desktop
             w.SizeChanged += (_, _) => Recompute();
             w.Loaded += (_, _) => Recompute();
             w.StateChanged += (_, _) => Recompute();
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  EKRAN (DISPLAY) SOZLAMASI — keshlangan o'qish
+    //  ─────────────────────────────────────────────────────────
+    //  ClientConfig'dagi DisplayMode/UiScalePercent qiymatlarini xotirada
+    //  saqlaydi (har bir oyna o'lchamida diskdan o'qimaslik uchun). Login
+    //  oynasida sozlama o'zgarsa — Reload() chaqiriladi.
+    // ═══════════════════════════════════════════════════════════
+    internal static class DisplaySettings
+    {
+        /// <summary>true bo'lsa — foydalanuvchi qo'lda masshtab tanlagan.</summary>
+        public static bool Manual { get; private set; }
+
+        /// <summary>Qo'lda tanlangan masshtab (1.0 = 100%).</summary>
+        public static double Scale { get; private set; } = 1.0;
+
+        /// <summary>Joriy foiz (UI da ko'rsatish uchun).</summary>
+        public static int Percent { get; private set; } = 100;
+
+        static DisplaySettings() => Reload();
+
+        public static void Reload()
+        {
+            var c = ClientConfig.Load();
+            Manual = string.Equals(c.DisplayMode, "Manual", StringComparison.OrdinalIgnoreCase);
+            int p = c.UiScalePercent;
+            if (p < 40) p = 40;
+            if (p > 150) p = 150;
+            Percent = p;
+            Scale = p / 100.0;
         }
     }
 }
