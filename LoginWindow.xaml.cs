@@ -65,7 +65,13 @@ namespace StoreSystem.Desktop
                 if (users != null)
                 {
                     CmbUsers.ItemsSource = users;
+                    TxtError.Text = "";
                     // Avtomatik tanlamaymiz — foydalanuvchi o'zi tanlaydi (placeholder ko'rinadi)
+                }
+                else
+                {
+                    // GetAsync endi xato otmaydi — null bo'lsa, server bilan aloqa yo'q degani
+                    ShowError("Server bilan aloqa yo'q. «🖧 Server» tugmasi orqali manzilni tekshiring.");
                 }
             }
             catch
@@ -222,6 +228,14 @@ namespace StoreSystem.Desktop
                 TxtError.Text = "";
                 await LoadUsers();
             }
+        }
+
+        // Ekran o'lchami (masshtab) sozlash oynasi. Tanlov saqlanadi va keyingi
+        // oynalar (asosiy / kassir) shu o'lchamda ochiladi.
+        private void BtnDisplaySettings_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new DisplaySettingsDialog { Owner = this };
+            dlg.ShowDialog();
         }
     }
 }
