@@ -475,6 +475,9 @@
 	</Window.Resources>
 
 	<Grid Background="{StaticResource BgDarkBrush}">
+		<Grid.LayoutTransform>
+			<ScaleTransform x:Name="RootScaleT" ScaleX="1" ScaleY="1"/>
+		</Grid.LayoutTransform>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="64"/>
 			<RowDefinition Height="*"/>
@@ -1215,6 +1218,31 @@
                                Foreground="#06210F"/>
 					<TextBlock x:Name="TxtBannerSub" Text="Sotuvchidan yangi buyurtma qabul qilindi"
                                FontSize="11" Foreground="#0A3D1E"/>
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<!-- ═══════════ ALOQA YO'Q BANNERI (OFFLINE) ═══════════ -->
+		<!-- Server uxlab qolsa / o'chsa / tarmoq uzilsa — MessageBox o'rniga shu
+		     tinch banner ko'rsatiladi. Aloqa tiklanishi bilan avtomatik yo'qoladi. -->
+		<Border x:Name="BannerOffline" Grid.Row="1"
+                VerticalAlignment="Top" HorizontalAlignment="Center"
+                Margin="0,18,0,0" CornerRadius="14" Padding="22,12"
+                Visibility="Collapsed"
+                Panel.ZIndex="1000">
+			<Border.Background>
+				<LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+					<GradientStop Color="#B45309" Offset="0"/>
+					<GradientStop Color="#D97706" Offset="1"/>
+				</LinearGradientBrush>
+			</Border.Background>
+			<StackPanel Orientation="Horizontal">
+				<TextBlock Text="📡" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/>
+				<StackPanel VerticalAlignment="Center">
+					<TextBlock x:Name="TxtOfflineTitle" Text="Server bilan aloqa yo'q" FontSize="15" FontWeight="Bold"
+                               Foreground="#1A1206"/>
+					<TextBlock x:Name="TxtOfflineSub" Text="Qayta ulanmoqda... Aloqa tiklanishi bilan avtomatik davom etadi."
+                               FontSize="11" Foreground="#3B2A0A"/>
 				</StackPanel>
 			</StackPanel>
 		</Border>

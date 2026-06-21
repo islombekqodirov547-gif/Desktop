@@ -3723,6 +3723,152 @@ namespace StoreSystem.Desktop
     }
 
     // ═══════════════════════════════════════════════════════════
+    //  EKRAN O'LCHAMI SOZLAMASI DIALOGI (Login oynasida)
+    //  ─────────────────────────────────────────────────────────
+    //  Foydalanuvchi ilova oynasini monitoriga moslaydi. Kichik ekranlarda
+    //  (masalan 1024×768 kassa monobloklari) "Avtomatik" rejim hamma narsani
+    //  sig'diradi; yoki aniq foiz (masshtab) tanlash mumkin. Tanlov
+    //  client-config.json'ga saqlanadi va keyingi safar ham o'shanday ochiladi.
+    // ═══════════════════════════════════════════════════════════
+    public class DisplaySettingsDialog : Window
+    {
+        public bool Saved { get; private set; }
+
+        private string _mode;   // "Auto" | "Manual"
+        private int _percent;   // 100, 90, 80, 75, 70 ...
+        private readonly System.Collections.Generic.List<(Border row, string mode, int percent)> _rows = new();
+
+        public DisplaySettingsDialog()
+        {
+            var cfg = ClientConfig.Load();
+            _mode = string.Equals(cfg.DisplayMode, "Manual", StringComparison.OrdinalIgnoreCase) ? "Manual" : "Auto";
+            _percent = cfg.UiScalePercent <= 0 ? 100 : cfg.UiScalePercent;
+
+            var body = DialogKit.BuildShell(this, "🖥", "Ekran o'lchami", 480);
+
+            body.Children.Add(new TextBlock
+            {
+                Text = "Ilova oynasini monitoringizga moslang. Kichik ekranlarda (masalan kassa " +
+                       "monobloklari, 1024×768) «Avtomatik» rejim butun panelni sig'diradi — " +
+                       "hech narsa kesilmaydi. Tanlov saqlanadi va keyingi safar ham shunday ochiladi.",
+                FontSize = 12,
+                Foreground = DialogKit.TextSecond,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 14)
+            });
+
+            AddOption(body, "Auto", 0, "🖥  Avtomatik", "Ekranga o'zi moslashadi — tavsiya etiladi");
+            AddOption(body, "Manual", 100, "100%", "To'liq o'lcham (katta monitorlar uchun)");
+            AddOption(body, "Manual", 90, "90%", "Biroz ixchamroq");
+            AddOption(body, "Manual", 80, "80%", "Ixcham — kichik ekranlar uchun qulay");
+            AddOption(body, "Manual", 75, "75%", "Yanada ixcham");
+            AddOption(body, "Manual", 70, "70%", "Eng ixcham ko'rinish");
+
+            body.Children.Add(new TextBlock
+            {
+                Text = "Eslatma: o'zgarish tizimga kirgandan keyin (asosiy / kassir oynasi ochilganda) qo'llanadi.",
+                FontSize = 11,
+                Foreground = DialogKit.TextMuted,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(2, 14, 0, 0)
+            });
+
+            var row = DialogKit.ButtonRow();
+            row.Children.Add(DialogKit.CancelButton(this));
+            var save = DialogKit.GoldButton("💾  Saqlash", 150, 44);
+            save.Click += Save_Click;
+            row.Children.Add(save);
+            body.Children.Add(row);
+
+            RefreshSelection();
+        }
+
+        private void AddOption(StackPanel body, string mode, int percent, string title, string subtitle)
+        {
+            var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            sp.Children.Add(new TextBlock
+            {
+                Text = title,
+                FontSize = 15,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = DialogKit.TextPrimary
+            });
+            sp.Children.Add(new TextBlock
+            {
+                Text = subtitle,
+                FontSize = 11,
+                Foreground = DialogKit.TextSecond,
+                Margin = new Thickness(0, 2, 0, 0)
+            });
+
+            var check = new TextBlock
+            {
+                Text = "✓",
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground = DialogKit.Gold,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Visibility = Visibility.Collapsed
+            };
+
+            var grid = new Grid();
+            grid.Children.Add(sp);
+            grid.Children.Add(check);
+
+            var border = new Border
+            {
+                Background = DialogKit.InputBg,
+                BorderBrush = DialogKit.InputBorder,
+                BorderThickness = new Thickness(1.5),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(16, 12, 16, 12),
+                Margin = new Thickness(0, 0, 0, 10),
+                Cursor = Cursors.Hand,
+                Child = grid,
+                Tag = check // tanlov belgisini topish uchun
+            };
+
+            border.MouseLeftButtonDown += (_, _) =>
+            {
+                _mode = mode;
+                if (mode == "Manual") _percent = percent;
+                RefreshSelection();
+            };
+
+            _rows.Add((border, mode, percent));
+            body.Children.Add(border);
+        }
+
+        private void RefreshSelection()
+        {
+            foreach (var (border, mode, percent) in _rows)
+            {
+                bool selected = mode == "Auto"
+                    ? _mode == "Auto"
+                    : (_mode == "Manual" && percent == _percent);
+
+                border.BorderBrush = selected ? DialogKit.Gold : DialogKit.InputBorder;
+                border.BorderThickness = new Thickness(selected ? 2 : 1.5);
+                if (border.Tag is TextBlock check)
+                    check.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            var cfg = ClientConfig.Load();
+            cfg.DisplayMode = _mode;
+            if (_mode == "Manual") cfg.UiScalePercent = _percent;
+            cfg.Save();
+            DisplaySettings.Reload(); // keshni darhol yangilaymiz
+            Saved = true;
+            DialogResult = true;
+            Close();
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
     //  O'CHIRISH PAROLI — SO'ROV (Buxgalter uchun)
     //  Buxgalter mahsulot/mijoz/firma o'chirmoqchi bo'lsa, admin o'rnatgan
     //  parol so'raladi. To'g'ri kiritilsa — o'chirishga ruxsat beriladi.
