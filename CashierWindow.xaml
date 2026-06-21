@@ -1239,9 +1239,9 @@
 			<StackPanel Orientation="Horizontal">
 				<TextBlock Text="📡" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/>
 				<StackPanel VerticalAlignment="Center">
-					<TextBlock Text="Server bilan aloqa yo'q" FontSize="15" FontWeight="Bold"
+					<TextBlock x:Name="TxtOfflineTitle" Text="Server bilan aloqa yo'q" FontSize="15" FontWeight="Bold"
                                Foreground="#1A1206"/>
-					<TextBlock Text="Qayta ulanmoqda... Aloqa tiklanishi bilan avtomatik davom etadi."
+					<TextBlock x:Name="TxtOfflineSub" Text="Qayta ulanmoqda... Aloqa tiklanishi bilan avtomatik davom etadi."
                                FontSize="11" Foreground="#3B2A0A"/>
 				</StackPanel>
 			</StackPanel>
