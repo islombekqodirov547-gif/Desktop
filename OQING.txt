@@ -1,0 +1,42 @@
+==================================================================
+  JESKO DESKTOP (admin/kassir/buxgalter) - SETUP .EXE YASASH
+==================================================================
+
+Bu papka desktop ilovaning TO'LIQ kodi. Undan bitta setup .exe yasaymiz.
+
+------------------------------------------------------------------
+BIR MARTALIK TAYYORGARLIK (kompyuteringizga 2 ta dastur o'rnatiladi)
+------------------------------------------------------------------
+1) .NET 8 SDK ni o'rnating:
+     https://dotnet.microsoft.com/download/dotnet/8.0
+   (".NET 8.0 SDK" tugmasini tanlang - Runtime emas, SDK)
+
+2) Inno Setup ni o'rnating:
+     https://jrsoftware.org/isdl.php
+
+   (Bu 2 tasi faqat SIZNING kompyuteringizga, setup yasash uchun.)
+
+------------------------------------------------------------------
+SETUP YASASH (eng oson yo'l)
+------------------------------------------------------------------
+   "1-SETUP-YASASH.bat"  faylini IKKI MARTA bosing.
+
+   U o'zi:
+     - dasturni exe ga yig'adi
+     - Inno Setup bilan SETUP .exe ni tayyorlaydi
+
+   Tugagach setup faylingiz shu yerda bo'ladi:
+     installer\Output\JESKO-Desktop-Setup.exe
+
+------------------------------------------------------------------
+KEYIN
+------------------------------------------------------------------
+   JESKO-Desktop-Setup.exe ni admin/kassir/buxgalter kompyuterlariga
+   o'rnating. Ilovani oching -> Login oynasi -> yuqori o'ngdagi
+   "Server" tugmasi -> server kompyuter IP sini yozing (masalan
+   192.168.1.2) -> Tekshirish -> Saqlash.
+
+   Birinchi kirish:  login = admin   parol = admin123
+
+   Batafsil: INSTALL.md faylini oching.
+==================================================================

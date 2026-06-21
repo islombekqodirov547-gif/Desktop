@@ -1,0 +1,1581 @@
+﻿<Window x:Class="StoreSystem.Desktop.MainWindow"
+	 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	 Title="JESKO — Admin Panel"
+	 Width="1320" Height="820"
+	 MinWidth="1120" MinHeight="680"
+	 WindowStartupLocation="CenterScreen"
+	 WindowStyle="None"
+	 FontFamily="Segoe UI"
+	 Background="{DynamicResource BgDarkBrush}">
+
+	<Window.Resources>
+
+		<!-- ════════════════ BRUSHES ════════════════ -->
+		<SolidColorBrush x:Key="BgDarkBrush"        Color="#0B1120"/>
+		<SolidColorBrush x:Key="BgPanelBrush"       Color="#0F172A"/>
+		<SolidColorBrush x:Key="CardBgBrush"        Color="#131D33"/>
+		<SolidColorBrush x:Key="InputBgBrush"       Color="#1E293B"/>
+		<SolidColorBrush x:Key="InputBorderBrush"   Color="#334155"/>
+		<SolidColorBrush x:Key="BorderBrush2"       Color="#1F2A44"/>
+
+		<SolidColorBrush x:Key="TextPrimaryBrush"   Color="#F8FAFC"/>
+		<SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8"/>
+		<SolidColorBrush x:Key="TextMutedBrush"     Color="#64748B"/>
+
+		<SolidColorBrush x:Key="AccentGoldBrush"      Color="#F59E0B"/>
+		<SolidColorBrush x:Key="AccentGoldLightBrush" Color="#FCD34D"/>
+		<SolidColorBrush x:Key="AccentGreenBrush"     Color="#34D399"/>
+		<SolidColorBrush x:Key="AccentBlueBrush"      Color="#38BDF8"/>
+		<SolidColorBrush x:Key="AccentRedBrush"       Color="#F87171"/>
+
+		<!-- Mavzuga bog'liq interaktiv ranglar (ThemeManager boshqaradi) -->
+		<SolidColorBrush x:Key="ChipBgBrush"        Color="#1A2840"/>
+		<SolidColorBrush x:Key="NavHoverBrush"      Color="#22314E"/>
+		<SolidColorBrush x:Key="RowHoverBrush"      Color="#1B2940"/>
+		<SolidColorBrush x:Key="RowSelectedBrush"   Color="#243B5C"/>
+		<SolidColorBrush x:Key="ScrollThumbBrush"   Color="#3A4A66"/>
+		<SolidColorBrush x:Key="DebtRowBgBrush"     Color="#3A1414"/>
+		<SolidColorBrush x:Key="DebtRowHoverBrush"  Color="#4A1A1A"/>
+		<SolidColorBrush x:Key="DebtRowTextBrush"   Color="#FCA5A5"/>
+
+		<!-- Status beyjlari + banner + hover qoplamasi (ThemeManager boshqaradi) -->
+		<SolidColorBrush x:Key="OkBgBrush"        Color="#0D2A1A"/>
+		<SolidColorBrush x:Key="OkTextBrush"      Color="#22C55E"/>
+		<SolidColorBrush x:Key="DangerBgBrush"    Color="#3A1414"/>
+		<SolidColorBrush x:Key="DangerTextBrush"  Color="#F87171"/>
+		<SolidColorBrush x:Key="DangerSolidBrush" Color="#7F1D1D"/>
+		<SolidColorBrush x:Key="WarnBgBrush"      Color="#3A2A0E"/>
+		<SolidColorBrush x:Key="WarnBorderBrush"  Color="#7A4B12"/>
+		<SolidColorBrush x:Key="HoverOverlayBrush" Color="#14FFFFFF"/>
+
+		<LinearGradientBrush x:Key="GoldGradientBrush" StartPoint="0,0" EndPoint="1,0">
+			<GradientStop Color="#FBBF24" Offset="0"/>
+			<GradientStop Color="#F59E0B" Offset="0.5"/>
+			<GradientStop Color="#D97706" Offset="1"/>
+		</LinearGradientBrush>
+		<LinearGradientBrush x:Key="GoldHoverGradientBrush" StartPoint="0,0" EndPoint="1,0">
+			<GradientStop Color="#FCD34D" Offset="0"/>
+			<GradientStop Color="#FBBF24" Offset="1"/>
+		</LinearGradientBrush>
+		<LinearGradientBrush x:Key="SidebarGradientBrush" StartPoint="0,0" EndPoint="0,1">
+			<GradientStop Color="#111827" Offset="0"/>
+			<GradientStop Color="#0B1322" Offset="1"/>
+		</LinearGradientBrush>
+
+		<!-- Dashboard KPI kartalari (ThemeManager tungi/kunduzgi rejimga moslaydi) -->
+		<SolidColorBrush x:Key="AccentPurpleBrush"      Color="#A78BFA"/>
+		<SolidColorBrush x:Key="StatRevenueBorderBrush" Color="#2A3A1A"/>
+		<SolidColorBrush x:Key="StatProfitBorderBrush"  Color="#13321F"/>
+		<SolidColorBrush x:Key="StatMoneyBorderBrush"   Color="#16273F"/>
+		<SolidColorBrush x:Key="StatDebtBorderBrush"    Color="#3A1818"/>
+		<LinearGradientBrush x:Key="StatRevenueBgBrush" StartPoint="0,0" EndPoint="1,1">
+			<GradientStop Color="#1E2A12" Offset="0"/>
+			<GradientStop Color="#131D33" Offset="1"/>
+		</LinearGradientBrush>
+		<LinearGradientBrush x:Key="StatProfitBgBrush" StartPoint="0,0" EndPoint="1,1">
+			<GradientStop Color="#0D2A1A" Offset="0"/>
+			<GradientStop Color="#131D33" Offset="1"/>
+		</LinearGradientBrush>
+		<LinearGradientBrush x:Key="StatMoneyBgBrush" StartPoint="0,0" EndPoint="1,1">
+			<GradientStop Color="#0F2236" Offset="0"/>
+			<GradientStop Color="#131D33" Offset="1"/>
+		</LinearGradientBrush>
+		<LinearGradientBrush x:Key="StatDebtBgBrush" StartPoint="0,0" EndPoint="1,1">
+			<GradientStop Color="#2A1010" Offset="0"/>
+			<GradientStop Color="#131D33" Offset="1"/>
+		</LinearGradientBrush>
+
+		<DropShadowEffect x:Key="SoftShadow" BlurRadius="22" ShadowDepth="0" Opacity="0.35" Color="#000000"/>
+		<DropShadowEffect x:Key="GoldGlow" BlurRadius="20" ShadowDepth="0" Opacity="0.45" Color="#F59E0B"/>
+
+		<!-- ════════════════ PRIMARY (GOLD) BUTTON ════════════════ -->
+		<Style x:Key="GoldButton" TargetType="Button">
+			<Setter Property="Background" Value="{DynamicResource GoldGradientBrush}"/>
+			<Setter Property="Foreground" Value="#0F172A"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Padding" Value="18,0"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10"
+                                RenderTransformOrigin="0.5,0.5">
+							<Border.RenderTransform>
+								<ScaleTransform x:Name="S" ScaleX="1" ScaleY="1"/>
+							</Border.RenderTransform>
+							<ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="{DynamicResource GoldHoverGradientBrush}"/>
+								<Setter TargetName="Bd" Property="Effect" Value="{DynamicResource GoldGlow}"/>
+							</Trigger>
+							<Trigger Property="IsPressed" Value="True">
+								<Trigger.EnterActions>
+									<BeginStoryboard>
+										<Storyboard>
+											<DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.08"/>
+											<DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.08"/>
+										</Storyboard>
+									</BeginStoryboard>
+								</Trigger.EnterActions>
+								<Trigger.ExitActions>
+									<BeginStoryboard>
+										<Storyboard>
+											<DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12"/>
+											<DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12"/>
+										</Storyboard>
+									</BeginStoryboard>
+								</Trigger.ExitActions>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="BlueButton" TargetType="Button">
+			<Setter Property="Background" Value="#1D4ED8"/>
+			<Setter Property="Foreground" Value="#FFFFFF"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Padding" Value="16,0"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10">
+							<ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="#2563EB"/>
+							</Trigger>
+							<Trigger Property="IsPressed" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="#1E40AF"/>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<!-- ════════════════ EXCEL (YASHIL) YUKLASH TUGMASI ════════════════ -->
+		<Style x:Key="ExcelButton" TargetType="Button">
+			<Setter Property="Background" Value="#15803D"/>
+			<Setter Property="Foreground" Value="#FFFFFF"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Padding" Value="16,0"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10">
+							<ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="#16A34A"/>
+							</Trigger>
+							<Trigger Property="IsPressed" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="#166534"/>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="RedButton" TargetType="Button">
+			<Setter Property="Background" Value="#7F1D1D"/>
+			<Setter Property="Foreground" Value="#FECACA"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Padding" Value="10,0"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10">
+							<ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="#DC2626"/>
+								<Setter Property="Foreground" Value="#FFFFFF"/>
+							</Trigger>
+							<Trigger Property="IsPressed" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="#991B1B"/>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="GhostButton" TargetType="Button">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="HorizontalContentAlignment" Value="Center"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+							<ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverOverlayBrush}"/>
+								<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="NavButton" TargetType="Button">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+			<Setter Property="FontSize" Value="14"/>
+			<Setter Property="FontWeight" Value="Medium"/>
+			<Setter Property="Height" Value="46"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="HorizontalContentAlignment" Value="Left"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="12">
+							<Grid>
+								<Rectangle x:Name="Bar" Width="3.5" RadiusX="2" RadiusY="2"
+                                           HorizontalAlignment="Left" Height="20"
+                                           Fill="{DynamicResource AccentGoldBrush}" Opacity="0"/>
+								<ContentPresenter Margin="20,0,0,0" VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left"/>
+							</Grid>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+								<Setter TargetName="Bar" Property="Opacity" Value="0.5"/>
+								<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="NavButtonActive" TargetType="Button" BasedOn="{StaticResource NavButton}">
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="Bd" CornerRadius="12">
+							<Border.Background>
+								<LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+									<GradientStop Color="#33F59E0B" Offset="0"/>
+									<GradientStop Color="#0FF59E0B" Offset="1"/>
+								</LinearGradientBrush>
+							</Border.Background>
+							<Grid>
+								<Rectangle Width="3.5" RadiusX="2" RadiusY="2"
+                                           HorizontalAlignment="Left" Height="22"
+                                           Fill="{DynamicResource AccentGoldBrush}"/>
+								<ContentPresenter Margin="20,0,0,0" VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left"/>
+							</Grid>
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="CardBorder" TargetType="Border">
+			<Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="CornerRadius" Value="16"/>
+			<Setter Property="Padding" Value="22"/>
+			<Setter Property="Effect" Value="{DynamicResource SoftShadow}"/>
+		</Style>
+
+		<Style x:Key="DarkTextBox" TargetType="TextBox">
+			<Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
+			<Setter Property="BorderThickness" Value="1.5"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="Padding" Value="14,0"/>
+			<Setter Property="CaretBrush" Value="{DynamicResource AccentGoldBrush}"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="TextBox">
+						<Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+							<Grid>
+								<TextBlock x:Name="Ph" Text="{TemplateBinding Tag}"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           Margin="15,0,0,0" VerticalAlignment="Center"
+                                           IsHitTestVisible="False" Visibility="Collapsed"/>
+								<ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center"/>
+							</Grid>
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="Text" Value="">
+								<Setter TargetName="Ph" Property="Visibility" Value="Visible"/>
+							</Trigger>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentGoldBrush}"/>
+							</Trigger>
+							<Trigger Property="IsFocused" Value="True">
+								<Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentGoldBrush}"/>
+								<Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style TargetType="DatePickerTextBox">
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="DatePickerTextBox">
+						<Border Background="Transparent">
+							<ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style TargetType="DatePicker">
+			<Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
+			<Setter Property="BorderThickness" Value="1.5"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="DatePicker">
+						<Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="Auto"/>
+								</Grid.ColumnDefinitions>
+								<DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0"
+                                                   BorderThickness="0" Background="Transparent"
+                                                   Margin="12,0,0,0" VerticalContentAlignment="Center"/>
+								<Button x:Name="PART_Button" Grid.Column="1" Width="34"
+                                        Cursor="Hand" Focusable="False" Foreground="{DynamicResource TextSecondaryBrush}">
+									<Button.Template>
+										<ControlTemplate TargetType="Button">
+											<Border Background="Transparent">
+												<TextBlock Text="📅" FontSize="14"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											</Border>
+										</ControlTemplate>
+									</Button.Template>
+								</Button>
+								<Popup x:Name="PART_Popup" StaysOpen="False"
+                                       AllowsTransparency="True" Placement="Bottom"/>
+							</Grid>
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style TargetType="DataGridColumnHeader">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+			<Setter Property="FontSize" Value="11"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Height" Value="42"/>
+			<Setter Property="Padding" Value="12,0"/>
+			<Setter Property="HorizontalContentAlignment" Value="Left"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+			<Setter Property="BorderThickness" Value="0,0,0,1"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="DataGridColumnHeader">
+						<Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+							<ContentPresenter Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center" HorizontalAlignment="Left"/>
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style TargetType="DataGridRow">
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="Height" Value="44"/>
+			<Style.Triggers>
+				<Trigger Property="IsMouseOver" Value="True">
+					<Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+				</Trigger>
+				<Trigger Property="IsSelected" Value="True">
+					<Setter Property="Background" Value="{DynamicResource RowSelectedBrush}"/>
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<Style x:Key="ClientRowStyle" TargetType="DataGridRow">
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="Height" Value="44"/>
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding HasDebt}" Value="True">
+					<Setter Property="Background" Value="{DynamicResource DebtRowBgBrush}"/>
+					<Setter Property="Foreground" Value="{DynamicResource DebtRowTextBrush}"/>
+					<Setter Property="FontWeight" Value="SemiBold"/>
+				</DataTrigger>
+				<MultiDataTrigger>
+					<MultiDataTrigger.Conditions>
+						<Condition Binding="{Binding HasDebt}" Value="False"/>
+						<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+					</MultiDataTrigger.Conditions>
+					<Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+				</MultiDataTrigger>
+				<MultiDataTrigger>
+					<MultiDataTrigger.Conditions>
+						<Condition Binding="{Binding HasDebt}" Value="True"/>
+						<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+					</MultiDataTrigger.Conditions>
+					<Setter Property="Background" Value="{DynamicResource DebtRowHoverBrush}"/>
+				</MultiDataTrigger>
+				<Trigger Property="IsSelected" Value="True">
+					<Setter Property="Background" Value="{DynamicResource RowSelectedBrush}"/>
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<Style TargetType="DataGridCell">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="DataGridCell">
+						<Border Background="{TemplateBinding Background}" Padding="12,0">
+							<ContentPresenter VerticalAlignment="Center"/>
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+			<Style.Triggers>
+				<Trigger Property="IsSelected" Value="True">
+					<Setter Property="Background" Value="Transparent"/>
+					<Setter Property="Foreground" Value="{DynamicResource AccentGoldLightBrush}"/>
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<Style TargetType="Thumb" x:Key="ScrollThumb">
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Thumb">
+						<Border CornerRadius="5" Background="{DynamicResource ScrollThumbBrush}" Margin="2"/>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style TargetType="ScrollBar">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Width" Value="10"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="ScrollBar">
+						<Grid Background="{TemplateBinding Background}">
+							<Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+								<Track.Thumb>
+									<Thumb Style="{DynamicResource ScrollThumb}"/>
+								</Track.Thumb>
+								<Track.IncreaseRepeatButton>
+									<RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+								</Track.IncreaseRepeatButton>
+								<Track.DecreaseRepeatButton>
+									<RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+								</Track.DecreaseRepeatButton>
+							</Track>
+						</Grid>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+			<Style.Triggers>
+				<Trigger Property="Orientation" Value="Horizontal">
+					<Setter Property="Width" Value="Auto"/>
+					<Setter Property="Height" Value="10"/>
+					<Setter Property="Template">
+						<Setter.Value>
+							<ControlTemplate TargetType="ScrollBar">
+								<Grid Background="{TemplateBinding Background}">
+									<Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="False">
+										<Track.Thumb>
+											<Thumb Style="{DynamicResource ScrollThumb}"/>
+										</Track.Thumb>
+										<Track.IncreaseRepeatButton>
+											<RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False"/>
+										</Track.IncreaseRepeatButton>
+										<Track.DecreaseRepeatButton>
+											<RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False"/>
+										</Track.DecreaseRepeatButton>
+									</Track>
+								</Grid>
+							</ControlTemplate>
+						</Setter.Value>
+					</Setter>
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<Style x:Key="PagePanel" TargetType="StackPanel">
+			<Setter Property="RenderTransform">
+				<Setter.Value>
+					<TranslateTransform Y="0"/>
+				</Setter.Value>
+			</Setter>
+			<Style.Triggers>
+				<Trigger Property="Visibility" Value="Visible">
+					<Trigger.EnterActions>
+						<BeginStoryboard>
+							<Storyboard>
+								<DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/>
+								<DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                 From="14" To="0" Duration="0:0:0.35">
+									<DoubleAnimation.EasingFunction>
+										<CubicEase EasingMode="EaseOut"/>
+									</DoubleAnimation.EasingFunction>
+								</DoubleAnimation>
+							</Storyboard>
+						</BeginStoryboard>
+					</Trigger.EnterActions>
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<Style x:Key="CardTitle" TargetType="TextBlock">
+			<Setter Property="FontSize" Value="15"/>
+			<Setter Property="FontWeight" Value="Bold"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+			<Setter Property="Margin" Value="0,0,0,16"/>
+		</Style>
+
+		<Style x:Key="StatLabel" TargetType="TextBlock">
+			<Setter Property="FontSize" Value="10"/>
+			<Setter Property="FontWeight" Value="Bold"/>
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+			<Setter Property="Margin" Value="0,0,0,10"/>
+		</Style>
+	</Window.Resources>
+
+	<Grid Background="{StaticResource BgDarkBrush}">
+		<Grid.LayoutTransform>
+			<ScaleTransform x:Name="RootScaleT" ScaleX="1" ScaleY="1"/>
+		</Grid.LayoutTransform>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="240"/>
+			<ColumnDefinition Width="*"/>
+		</Grid.ColumnDefinitions>
+
+		<!-- ═══════════════ SIDEBAR ═══════════════ -->
+		<Border Grid.Column="0" Background="{StaticResource SidebarGradientBrush}"
+                BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,1,0">
+			<DockPanel>
+				<!-- Brand -->
+				<StackPanel DockPanel.Dock="Top" Margin="22,28,22,30">
+					<Border Width="52" Height="52" CornerRadius="14"
+                            Background="{StaticResource ChipBgBrush}" HorizontalAlignment="Left" Margin="0,0,0,14"
+                            Effect="{StaticResource GoldGlow}">
+						<TextBlock Text="J" FontSize="28" FontWeight="Black"
+                                   Foreground="{StaticResource GoldGradientBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+					</Border>
+					<TextBlock Text="JESKO" FontSize="20" FontWeight="Black"
+                               Foreground="{StaticResource GoldGradientBrush}"/>
+					<TextBlock x:Name="TxtUserRole" Text="Admin Panel"
+                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                               Margin="0,3,0,0"/>
+				</StackPanel>
+
+				<TextBlock DockPanel.Dock="Top" Text="MENYU"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           FontSize="10" FontWeight="Bold" Margin="24,0,20,12"/>
+
+				<StackPanel DockPanel.Dock="Top" Margin="12,0">
+					<Button x:Name="BtnNavDashboard" Content="📊   Dashboard"
+                            Style="{StaticResource NavButtonActive}"
+                            Click="BtnNav_Click" Tag="Dashboard" Margin="0,3"/>
+					<Button x:Name="BtnNavProducts" Content="📦   Mahsulotlar"
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNav_Click" Tag="Products" Margin="0,3"/>
+					<Button x:Name="BtnNavPurchases" Content="📥   Kirimlar"
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNav_Click" Tag="Purchases" Margin="0,3"/>
+					<Button x:Name="BtnNavSuppliers" Content="🏭   Firmalar"
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNav_Click" Tag="Suppliers" Margin="0,3"/>
+					<Button x:Name="BtnNavClients" Content="👥   Mijozlar"
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNav_Click" Tag="Clients" Margin="0,3"/>
+					<Button x:Name="BtnNavOrders" Content="🧾   Savdolar"
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNav_Click" Tag="Orders" Margin="0,3"/>
+					<Button x:Name="BtnNavUsers" Content="👤   Xodimlar"
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNav_Click" Tag="Users" Margin="0,3"/>
+				</StackPanel>
+
+				<!-- Bottom: logout -->
+				<StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,22">
+					<Border Height="1" Background="{StaticResource BorderBrush2}" Margin="12,12"/>
+					<Button x:Name="BtnBackup" Content="💾   Zaxira / Tiklash"
+                            Style="{StaticResource GhostButton}"
+                            Click="BtnBackup_Click" HorizontalContentAlignment="Left"
+                            Foreground="{StaticResource AccentGreenBrush}"
+                            Height="46" Padding="20,0" Margin="0,0,0,4"
+                            ToolTip="Butun bazani faylga saqlash yoki fayldan tiklash (faqat admin)"/>
+					<Button x:Name="BtnDeletePwd" Content="🔑   O'chirish paroli"
+                            Style="{StaticResource GhostButton}"
+                            Click="BtnDeletePassword_Click" HorizontalContentAlignment="Left"
+                            Foreground="{StaticResource AccentGoldLightBrush}"
+                            Height="46" Padding="20,0" Margin="0,0,0,4"
+                            ToolTip="Buxgalter o'chirish parolini o'rnatish / o'zgartirish (faqat admin)"/>
+					<Button x:Name="BtnResetDb" Content="🧹   Bazani tozalash"
+                            Style="{StaticResource GhostButton}"
+                            Click="BtnResetDatabase_Click" HorizontalContentAlignment="Left"
+                            Foreground="{StaticResource AccentRedBrush}"
+                            Height="46" Padding="20,0" Margin="0,0,0,4"
+                            ToolTip="Barcha baza ma'lumotlarini tozalash (faqat admin)"/>
+					<Button Content="🚪   Chiqish" Style="{StaticResource GhostButton}"
+                            Click="BtnLogout_Click" HorizontalContentAlignment="Left"
+                            Foreground="{StaticResource AccentRedBrush}"
+                            Height="46" Padding="20,0"/>
+					<TextBlock Text="v1.0.0  •  © 2026 JESKO"
+                               FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                               HorizontalAlignment="Center" Margin="0,14,0,0"/>
+				</StackPanel>
+
+				<Grid/>
+			</DockPanel>
+		</Border>
+
+		<!-- ═══════════════ MAIN AREA ═══════════════ -->
+		<Grid Grid.Column="1">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="64"/>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="*"/>
+			</Grid.RowDefinitions>
+
+			<!-- Top bar -->
+			<Border Grid.Row="0" Background="{DynamicResource BgPanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,0,0,1">
+				<Grid Margin="28,0">
+					<Border Background="Transparent" MouseLeftButtonDown="Border_MouseDown"/>
+
+					<!-- Mana shu yerda sahifa sarlavhasi (TextPrimaryBrush) yorug' rejimga moslanmoqda -->
+					<TextBlock x:Name="TxtPageTitle" Text="📊 Dashboard"
+                               FontSize="19" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center"/>
+
+					<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+						<Border Background="{DynamicResource ChipBgBrush}" CornerRadius="20" Padding="14,7" Margin="0,0,12,0"
+                                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1">
+							<TextBlock x:Name="TxtCurrentUser"
+                                       Foreground="{DynamicResource AccentGoldLightBrush}"
+                                       FontWeight="SemiBold" FontSize="13"/>
+						</Border>
+						<Button x:Name="BtnTheme" Content="☀" Width="34" Height="34" Margin="0,0,8,0"
+                                Style="{DynamicResource GhostButton}"
+                                ToolTip="Tungi / kunduzgi rejim" FontSize="15"/>
+						<Button Content="—" Width="34" Height="34" Margin="0,0,8,0"
+                                Style="{DynamicResource GhostButton}"
+                                Click="BtnMinimize_Click" FontSize="16"/>
+						<Button x:Name="BtnMaximize" Content="🗖" Width="34" Height="34" Margin="0,0,8,0"
+                                Style="{DynamicResource GhostButton}"
+                                Click="BtnMaximize_Click" FontSize="13"/>
+						<Button Content="✕" Width="34" Height="34"
+                                Style="{DynamicResource RedButton}"
+                                Click="BtnClose_Click" FontSize="14"/>
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- ═══ QARZ MUDDATI ESLATMA BANNERI (bosiladi) ═══ -->
+			<Border x:Name="ReminderBanner" Grid.Row="1" Visibility="Collapsed"
+                    Margin="28,14,28,0" CornerRadius="12" Padding="18,12"
+                    Cursor="Hand" MouseLeftButtonDown="ReminderBanner_Click"
+                    BorderThickness="1" BorderBrush="{StaticResource WarnBorderBrush}"
+                    Background="{StaticResource WarnBgBrush}">
+				<Grid>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="*"/>
+						<ColumnDefinition Width="Auto"/>
+					</Grid.ColumnDefinitions>
+					<TextBlock Grid.Column="0" Text="🔔" FontSize="22"
+                               VerticalAlignment="Center" Margin="0,0,14,0"/>
+					<StackPanel Grid.Column="1" VerticalAlignment="Center">
+						<TextBlock x:Name="TxtReminderTitle"
+                                   Text="Bugun firmalarga to'lov muddati keldi"
+                                   FontSize="14" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentGoldLightBrush}"/>
+						<TextBlock x:Name="TxtReminderSub"
+                                   Text="Ko'rish uchun bosing"
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="0,2,0,0"/>
+					</StackPanel>
+					<Border Grid.Column="2" Background="{StaticResource DangerSolidBrush}" CornerRadius="14"
+                            Padding="12,5" VerticalAlignment="Center">
+						<TextBlock x:Name="TxtReminderCount" Text="0"
+                                   FontSize="14" FontWeight="Bold" Foreground="#FFFFFF"/>
+					</Border>
+				</Grid>
+			</Border>
+
+			<!-- Content -->
+			<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0">
+				<Grid Margin="28,24">
+
+					<!-- ══════════ DASHBOARD ══════════ -->
+					<StackPanel x:Name="PanelDashboard" Style="{StaticResource PagePanel}" Visibility="Visible">
+
+						<Grid Margin="0,0,0,22">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+							<TextBlock Text="Hisobot davri" FontSize="15"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center"/>
+							<StackPanel Grid.Column="1" Orientation="Horizontal">
+								<DatePicker x:Name="DpFrom" Width="150" Height="40" Margin="0,0,10,0"/>
+								<TextBlock Text="—" VerticalAlignment="Center" Margin="0,0,10,0"
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+								<DatePicker x:Name="DpTo" Width="150" Height="40" Margin="0,0,12,0"/>
+								<Button Content="🔍  Filter" Style="{StaticResource GoldButton}"
+                                        Height="40" Click="BtnFilter_Click"/>
+								<Button x:Name="BtnDashRefresh" Content="🔄  Yangilash"
+                                        Style="{StaticResource BlueButton}"
+                                        Height="40" Margin="10,0,0,0" Click="BtnRefreshDashboard_Click"/>
+								<Button Content="📥  Excel"
+                                        Style="{StaticResource ExcelButton}"
+                                        Height="40" Margin="10,0,0,0" Click="BtnExportDashboard_Click"
+                                        ToolTip="So'nggi buyurtmalarni (tanlangan sana oralig'i) Excelga yuklash"/>
+							</StackPanel>
+						</Grid>
+
+						<!-- Stat cards -->
+						<Grid Margin="0,0,0,22">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+							</Grid.ColumnDefinitions>
+
+							<Border Grid.Column="0" Margin="0,0,8,0" CornerRadius="16" Padding="22"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1" BorderBrush="{StaticResource StatRevenueBorderBrush}"
+                                    Cursor="Hand" Tag="Revenue" MouseLeftButtonDown="DashCard_Click"
+                                    Background="{StaticResource StatRevenueBgBrush}">
+								<StackPanel>
+									<TextBlock Text="💰 DAROMAD" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtRevenue" Text="0 so'm"
+                                               FontSize="23" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentGoldLightBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+									<TextBlock x:Name="TxtOrderCount" Text="0 ta buyurtma"
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,5,0,0"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="1" Margin="6,0,6,0" CornerRadius="16" Padding="22"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1" BorderBrush="{StaticResource StatProfitBorderBrush}"
+                                    Cursor="Hand" Tag="Profit" MouseLeftButtonDown="DashCard_Click"
+                                    Background="{StaticResource StatProfitBgBrush}">
+								<StackPanel>
+									<TextBlock Text="📈 FOYDA" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtProfit" Text="0 so'm"
+                                               FontSize="23" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentGreenBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+									<TextBlock x:Name="TxtCost" Text="Xarajat: 0"
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,5,0,0"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="2" Margin="6,0,6,0" CornerRadius="16" Padding="22"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1" BorderBrush="{StaticResource StatMoneyBorderBrush}"
+                                    Cursor="Hand" Tag="Money" MouseLeftButtonDown="DashCard_Click"
+                                    Background="{StaticResource StatMoneyBgBrush}">
+								<StackPanel>
+									<TextBlock Text="💵 NAQT / PLASTIK" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtCash" Text="Naqt: 0"
+                                               FontSize="16" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBlueBrush}"/>
+									<TextBlock x:Name="TxtCard" Text="Plastik: 0"
+                                               FontSize="16" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentPurpleBrush}" Margin="0,5,0,0"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="3" Margin="8,0,0,0" CornerRadius="16" Padding="22"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1" BorderBrush="{StaticResource StatDebtBorderBrush}"
+                                    Cursor="Hand" Tag="Debt" MouseLeftButtonDown="DashCard_Click"
+                                    Background="{StaticResource StatDebtBgBrush}">
+								<StackPanel>
+									<TextBlock Text="⚠️ QARZLAR" Style="{StaticResource StatLabel}"/>
+									<StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+										<TextBlock Text="👥 Mijozlar:" FontSize="12"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+										<TextBlock x:Name="TxtDebt" Text="0 so'm"
+                                                   FontSize="18" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentRedBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+									</StackPanel>
+									<StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+										<TextBlock Text="🏭 Firmalarga:" FontSize="12"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+										<TextBlock x:Name="TxtFirmDebt" Text="0 so'm"
+                                                   FontSize="18" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentGoldLightBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+									</StackPanel>
+								</StackPanel>
+							</Border>
+						</Grid>
+
+						<Border Style="{StaticResource CardBorder}">
+							<StackPanel>
+								<TextBlock Text="So'nggi buyurtmalar" Style="{StaticResource CardTitle}"/>
+								<DataGrid x:Name="DgRecentOrders"
+                                          AutoGenerateColumns="False"
+                                          Background="Transparent"
+                                          RowBackground="Transparent"
+                                          Foreground="{StaticResource TextPrimaryBrush}"
+                                          BorderThickness="0"
+                                          GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                          HeadersVisibility="Column"
+                                          CanUserAddRows="False"
+                                          CanUserDeleteRows="False"
+                                          IsReadOnly="True"
+                                          SelectionMode="Single"
+                                          MaxHeight="340"
+                                          FontSize="13"
+                                          MouseDoubleClick="DgOrders_DoubleClick">
+									<DataGrid.Columns>
+										<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+										<DataGridTextColumn Header="MIJOZ" Binding="{Binding ClientName, Mode=OneWay}" Width="160"/>
+										<DataGridTextColumn Header="SOTUVCHI" Binding="{Binding SellerName, Mode=OneWay}" Width="140"/>
+										<DataGridTextColumn Header="KASSIR" Binding="{Binding CashierName, Mode=OneWay}" Width="140"/>
+										<DataGridTextColumn Header="SUMMA" Width="160">
+											<DataGridTextColumn.Binding>
+												<Binding Path="TotalSum" StringFormat="{}{0:N0} so'm"/>
+											</DataGridTextColumn.Binding>
+										</DataGridTextColumn>
+										<DataGridTextColumn Header="TO'LANGAN" Width="160">
+											<DataGridTextColumn.Binding>
+												<Binding Path="PaidSum" StringFormat="{}{0:N0} so'm"/>
+											</DataGridTextColumn.Binding>
+										</DataGridTextColumn>
+										<DataGridTextColumn Header="HOLAT" Binding="{Binding StatusDisplay, Mode=OneWay}" Width="130"/>
+										<DataGridTextColumn Header="TO'LOV TURI" Binding="{Binding PaymentType}" Width="100"/>
+										<DataGridTextColumn Header="SANA" Width="*">
+											<DataGridTextColumn.Binding>
+												<Binding Path="CreatedAt" StringFormat="dd.MM.yyyy HH:mm"/>
+											</DataGridTextColumn.Binding>
+										</DataGridTextColumn>
+									</DataGrid.Columns>
+								</DataGrid>
+							</StackPanel>
+						</Border>
+					</StackPanel>
+
+					<!-- ══════════ PRODUCTS ══════════ -->
+					<StackPanel x:Name="PanelProducts" Style="{StaticResource PagePanel}" Visibility="Collapsed">
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+							<StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+								<TextBox x:Name="TxtProductSearch"
+                                         Style="{StaticResource DarkTextBox}"
+                                         Height="42" Width="280"
+                                         TextChanged="TxtProductSearch_Changed"
+                                         Tag="🔍  Mahsulot izlash..."/>
+								<TextBox x:Name="TxtBarcodeInput"
+                                         Style="{StaticResource DarkTextBox}"
+                                         Height="42" Width="200" Margin="10,0,0,0"
+                                         KeyDown="TxtBarcodeInput_KeyDown"
+                                         Tag="📷  Barkod..."/>
+								<Button Content="🔎" Width="46" Height="42" Margin="8,0,0,0"
+                                        Style="{StaticResource BlueButton}"
+                                        Click="BtnBarcodeSearch_Click"/>
+							</StackPanel>
+							<StackPanel Grid.Column="1" Orientation="Horizontal">
+								<Button Content="📥  Excel" Style="{StaticResource ExcelButton}" Margin="0,0,10,0"
+                                        Height="42" Click="BtnExportProducts_Click"
+                                        ToolTip="Mahsulotlar ro'yxatini (joriy filtr) Excelga yuklash"/>
+								<Button Content="➕  Yangi mahsulot" Style="{StaticResource GoldButton}" Margin="0,0,10,0"
+                                        Height="42" Click="BtnAddProduct_Click"
+                                        ToolTip="Yangi mahsulot qo'shish&#10;Ctrl+2 — Dona mahsulot&#10;Ctrl+3 — Kg mahsulot"/>
+								<Button Content="📦  Kirim qo'shish" Style="{StaticResource BlueButton}"
+                                        Height="42" Click="BtnAddStock_Click"/>
+							</StackPanel>
+						</Grid>
+						<Border Style="{StaticResource CardBorder}" Padding="22,16">
+							<DataGrid x:Name="DgProducts"
+                                      AutoGenerateColumns="False"
+                                      Background="Transparent"
+                                      RowBackground="Transparent"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                      HeadersVisibility="Column"
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Single" FontSize="13"
+                                      MaxHeight="600"
+                                      MouseDoubleClick="DgProducts_DoubleClick">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+									<DataGridTextColumn Header="MAHSULOT NOMI" Binding="{Binding Name}" Width="190"/>
+									<DataGridTextColumn Header="🔖 BARKOD" Binding="{Binding BarcodeDisplay, Mode=OneWay}" Width="140"/>
+									<DataGridTextColumn Header="BLOKDAGI MIQDOR" Binding="{Binding QuantityInBlock}" Width="120"/>
+									<DataGridTextColumn Header="STOK" Binding="{Binding StockDisplay, Mode=OneWay}" Width="150"/>
+									<DataGridTextColumn Header="XARID (BLOK)" Binding="{Binding BuyPriceBlock, StringFormat={}{0:N0}}" Width="120"/>
+									<DataGridTextColumn Header="SOTUV (BLOK)" Binding="{Binding SellPriceBlock, StringFormat={}{0:N0}}" Width="110"/>
+									<DataGridTextColumn Header="SOTUV (DONA)" Binding="{Binding SellPricePiece, StringFormat={}{0:N0}}" Width="110"/>
+									<DataGridTextColumn Header="QO'SHILGAN" Binding="{Binding CreatedDisplay, Mode=OneWay}" Width="160"/>
+									<DataGridTemplateColumn Header="FIRMA" Width="175">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+													<TextBlock Text="{Binding LastSupplierDisplay, Mode=OneWay}"
+                                                               VerticalAlignment="Center" FontSize="13"
+                                                               TextTrimming="CharacterEllipsis" MaxWidth="120"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+													<Button Content="🏢" Width="30" Height="28" Margin="6,0,0,0"
+                                                            Style="{StaticResource GhostButton}"
+                                                            FontSize="13" Padding="0"
+                                                            ToolTip="Qaysi firmalardan kelgan (tarix)"
+                                                            Click="BtnProductSupplierHistory_Click" Tag="{Binding}"/>
+												</StackPanel>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+									<DataGridTemplateColumn Header="AMALLAR" Width="190">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal" Margin="0">
+													<Button Content="📥" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource GoldButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Kirim qo'shish"
+                                                            Click="BtnRowAddStock_Click" Tag="{Binding}"/>
+													<Button Content="📜" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource GhostButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Kirimlar tarixi"
+                                                            Click="BtnStockHistory_Click" Tag="{Binding}"/>
+													<Button Content="✏" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource BlueButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Tahrirlash"
+                                                            Click="BtnEditProduct_Click" Tag="{Binding}"/>
+													<Button Content="🗑" Width="34" Height="30"
+                                                            Style="{StaticResource RedButton}"
+                                                            FontSize="14" Padding="0" ToolTip="O'chirish"
+                                                            Click="BtnDeleteProduct_Click" Tag="{Binding}"/>
+												</StackPanel>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+								</DataGrid.Columns>
+							</DataGrid>
+						</Border>
+					</StackPanel>
+
+					<!-- ══════════ CLIENTS ══════════ -->
+					<StackPanel x:Name="PanelClients" Style="{StaticResource PagePanel}" Visibility="Collapsed">
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+							<TextBox x:Name="TxtClientSearch"
+                                     Style="{StaticResource DarkTextBox}"
+                                     Height="42" Width="320"
+                                     HorizontalAlignment="Left"
+                                     TextChanged="TxtClientSearch_Changed"
+                                     Tag="🔍  Mijoz izlash..."/>
+							<StackPanel Grid.Column="1" Orientation="Horizontal">
+								<Button Content="📥  Excel" Style="{StaticResource ExcelButton}" Margin="0,0,10,0"
+                                        Height="42" Click="BtnExportClients_Click"
+                                        ToolTip="Mijozlar ro'yxatini (joriy filtr) Excelga yuklash"/>
+								<Button Content="➕  Yangi mijoz"
+                                        Style="{StaticResource GoldButton}"
+                                        Height="42" Click="BtnAddClient_Click"/>
+							</StackPanel>
+						</Grid>
+
+						<!-- ══════════ MIJOZLAR STATISTIKASI ══════════ -->
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+							</Grid.ColumnDefinitions>
+
+							<Border Grid.Column="0" Margin="0,0,8,0" CornerRadius="16" Padding="18"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1"
+                                    BorderBrush="{StaticResource StatMoneyBorderBrush}"
+                                    Background="{StaticResource StatMoneyBgBrush}">
+								<StackPanel>
+									<TextBlock Text="👥 JAMI MIJOZLAR" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtClientStatCount" Text="0 ta"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBlueBrush}"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="1" Margin="6,0,6,0" CornerRadius="16" Padding="18"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1"
+                                    BorderBrush="{StaticResource StatDebtBorderBrush}"
+                                    Background="{StaticResource StatDebtBgBrush}">
+								<StackPanel>
+									<TextBlock Text="⚠️ UMUMIY QARZ" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtClientStatDebt" Text="0 so'm"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentRedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="2" Margin="8,0,0,0" CornerRadius="16" Padding="18"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1"
+                                    BorderBrush="{StaticResource StatRevenueBorderBrush}"
+                                    Background="{StaticResource StatRevenueBgBrush}">
+								<StackPanel>
+									<TextBlock Text="🔴 QARZDORLAR" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtClientStatDebtors" Text="0 ta"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentGoldLightBrush}"/>
+								</StackPanel>
+							</Border>
+						</Grid>
+
+						<Border Style="{StaticResource CardBorder}" Padding="22,16">
+							<DataGrid x:Name="DgClients"
+                                      AutoGenerateColumns="False"
+                                      Background="Transparent"
+                                      RowBackground="Transparent"
+                                      RowStyle="{StaticResource ClientRowStyle}"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                      HeadersVisibility="Column"
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Single" FontSize="13"
+                                      MaxHeight="600">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
+									<DataGridTextColumn Header="MIJOZ ISMI" Binding="{Binding Name}" Width="240"/>
+									<DataGridTextColumn Header="TELEFON" Binding="{Binding Phone}" Width="160"/>
+									<DataGridTextColumn Header="QARZ" Width="160">
+										<DataGridTextColumn.Binding>
+											<Binding Path="DebtBalance" StringFormat="{}{0:N0} so'm"/>
+										</DataGridTextColumn.Binding>
+									</DataGridTextColumn>
+									<DataGridTemplateColumn Header="HOLAT" Width="130">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<Border CornerRadius="6" Padding="9,4" HorizontalAlignment="Left">
+													<Border.Style>
+														<Style TargetType="Border">
+															<Setter Property="Background" Value="{StaticResource OkBgBrush}"/>
+															<Style.Triggers>
+																<DataTrigger Binding="{Binding HasDebt}" Value="True">
+																	<Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
+																</DataTrigger>
+															</Style.Triggers>
+														</Style>
+													</Border.Style>
+													<TextBlock FontSize="12" FontWeight="SemiBold">
+														<TextBlock.Style>
+															<Style TargetType="TextBlock">
+																<Setter Property="Text" Value="✅ Qarzsiz"/>
+																<Setter Property="Foreground" Value="{StaticResource OkTextBrush}"/>
+																<Style.Triggers>
+																	<DataTrigger Binding="{Binding HasDebt}" Value="True">
+																		<Setter Property="Text" Value="⚠️ Qarzdor"/>
+																		<Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>
+																	</DataTrigger>
+																</Style.Triggers>
+															</Style>
+														</TextBlock.Style>
+													</TextBlock>
+												</Border>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+									<DataGridTemplateColumn Header="AMALLAR" Width="165">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal" Margin="0">
+													<Button Content="💵" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource GoldButton}"
+                                                            FontSize="14" Padding="0"
+                                                            ToolTip="Qarz to'lash"
+                                                            Click="BtnPayDebt_Click" Tag="{Binding}"/>
+													<Button Content="✏" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource BlueButton}"
+                                                            FontSize="14" Padding="0"
+                                                            Click="BtnEditClient_Click" Tag="{Binding}"/>
+													<Button Content="🗑" Width="34" Height="30"
+                                                            Style="{StaticResource RedButton}"
+                                                            FontSize="14" Padding="0"
+                                                            Click="BtnDeleteClient_Click" Tag="{Binding}"/>
+												</StackPanel>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+								</DataGrid.Columns>
+							</DataGrid>
+						</Border>
+					</StackPanel>
+
+					<!-- ══════════ ORDERS ══════════ -->
+					<StackPanel x:Name="PanelOrders" Style="{StaticResource PagePanel}" Visibility="Collapsed">
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="*"/>
+							</Grid.ColumnDefinitions>
+							<DatePicker x:Name="DpOrderFrom" Width="150" Height="40"
+                                        Grid.Column="0" Margin="0,0,10,0"/>
+							<DatePicker x:Name="DpOrderTo" Width="150" Height="40"
+                                        Grid.Column="1" Margin="0,0,12,0"/>
+							<Button Content="🔍  Filter" Grid.Column="2"
+                                    Style="{StaticResource GoldButton}" Height="40"
+                                    Click="BtnOrderFilter_Click"/>
+							<Button Grid.Column="3" Content="📥  Excel" HorizontalAlignment="Left"
+                                    Style="{StaticResource ExcelButton}" Height="40" Margin="12,0,0,0"
+                                    Click="BtnExportOrders_Click"
+                                    ToolTip="Savdolarni (tanlangan sana oralig'i) Excelga yuklash"/>
+							<TextBlock Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                       FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                                       Text="💡 Savdo ustiga 2 marta bosing — chek ko'rinadi"/>
+						</Grid>
+						<Border Style="{StaticResource CardBorder}" Padding="22,16">
+							<DataGrid x:Name="DgOrders"
+                                      AutoGenerateColumns="False"
+                                      Background="Transparent"
+                                      RowBackground="Transparent"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                      HeadersVisibility="Column"
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Single" FontSize="13"
+                                      MaxHeight="620"
+                                      MouseDoubleClick="DgOrders_DoubleClick">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
+									<DataGridTextColumn Header="MIJOZ" Binding="{Binding ClientName, Mode=OneWay}" Width="160"/>
+									<DataGridTextColumn Header="SOTUVCHI" Binding="{Binding SellerName, Mode=OneWay}" Width="140"/>
+									<DataGridTextColumn Header="KASSIR" Binding="{Binding CashierName, Mode=OneWay}" Width="140"/>
+									<DataGridTextColumn Header="JAMI SUMMA" Width="150">
+										<DataGridTextColumn.Binding>
+											<Binding Path="TotalSum" StringFormat="{}{0:N0} so'm"/>
+										</DataGridTextColumn.Binding>
+									</DataGridTextColumn>
+									<DataGridTextColumn Header="TO'LANGAN" Width="150">
+										<DataGridTextColumn.Binding>
+											<Binding Path="PaidSum" StringFormat="{}{0:N0} so'm"/>
+										</DataGridTextColumn.Binding>
+									</DataGridTextColumn>
+									<DataGridTextColumn Header="HOLAT" Binding="{Binding StatusDisplay, Mode=OneWay}" Width="120"/>
+									<DataGridTextColumn Header="TO'LOV TURI" Binding="{Binding PaymentType}" Width="110"/>
+									<DataGridTextColumn Header="SANA" Width="*">
+										<DataGridTextColumn.Binding>
+											<Binding Path="CreatedAt" StringFormat="dd.MM.yyyy HH:mm"/>
+										</DataGridTextColumn.Binding>
+									</DataGridTextColumn>
+								</DataGrid.Columns>
+							</DataGrid>
+						</Border>
+					</StackPanel>
+
+					<!-- ══════════ USERS ══════════ -->
+					<StackPanel x:Name="PanelUsers" Style="{StaticResource PagePanel}" Visibility="Collapsed">
+						<Grid Margin="0,0,0,18">
+							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+								<Button Content="📥  Excel" Style="{StaticResource ExcelButton}"
+                                        Height="42" Margin="0,0,10,0" Click="BtnExportUsers_Click"
+                                        ToolTip="Xodimlar ro'yxatini Excelga yuklash"/>
+								<Button Content="➕  Yangi xodim" Style="{StaticResource GoldButton}"
+                                        Height="42" Click="BtnAddUser_Click"/>
+							</StackPanel>
+						</Grid>
+						<Border Style="{StaticResource CardBorder}" Padding="22,16">
+							<DataGrid x:Name="DgUsers"
+                                      AutoGenerateColumns="False"
+                                      Background="Transparent"
+                                      RowBackground="Transparent"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                      HeadersVisibility="Column"
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Single" FontSize="13"
+                                      MaxHeight="620">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
+									<DataGridTextColumn Header="F.I.O" Binding="{Binding FullName}" Width="220"/>
+									<DataGridTextColumn Header="USERNAME" Binding="{Binding Username}" Width="160"/>
+									<DataGridTextColumn Header="LAVOZIM" Binding="{Binding RoleDisplay, Mode=OneWay}" Width="160"/>
+									<DataGridTemplateColumn Header="HOLAT" Width="120">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<Border CornerRadius="6" Padding="9,4" HorizontalAlignment="Left">
+													<Border.Style>
+														<Style TargetType="Border">
+															<Style.Triggers>
+																<DataTrigger Binding="{Binding IsActive}" Value="True">
+																	<Setter Property="Background" Value="{StaticResource OkBgBrush}"/>
+																</DataTrigger>
+																<DataTrigger Binding="{Binding IsActive}" Value="False">
+																	<Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
+																</DataTrigger>
+															</Style.Triggers>
+														</Style>
+													</Border.Style>
+													<TextBlock FontSize="12" FontWeight="SemiBold">
+														<TextBlock.Style>
+															<Style TargetType="TextBlock">
+																<Style.Triggers>
+																	<DataTrigger Binding="{Binding IsActive}" Value="True">
+																		<Setter Property="Text" Value="✅ Faol"/>
+																		<Setter Property="Foreground" Value="{StaticResource OkTextBrush}"/>
+																	</DataTrigger>
+																	<DataTrigger Binding="{Binding IsActive}" Value="False">
+																		<Setter Property="Text" Value="❌ Faol emas"/>
+																		<Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>
+																	</DataTrigger>
+																</Style.Triggers>
+															</Style>
+														</TextBlock.Style>
+													</TextBlock>
+												</Border>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+									<DataGridTemplateColumn Header="AMALLAR" Width="140">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal" Margin="0">
+													<Button Content="✏" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource BlueButton}"
+                                                            FontSize="14" Padding="0"
+                                                            Click="BtnEditUser_Click" Tag="{Binding}"/>
+													<Button Content="🗑" Width="34" Height="30"
+                                                            Style="{StaticResource RedButton}"
+                                                            FontSize="14" Padding="0"
+                                                            Click="BtnDeleteUser_Click" Tag="{Binding}"/>
+												</StackPanel>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+								</DataGrid.Columns>
+							</DataGrid>
+						</Border>
+					</StackPanel>
+
+					<!-- ══════════ PURCHASES (KIRIMLAR) ══════════ -->
+					<StackPanel x:Name="PanelPurchases" Style="{StaticResource PagePanel}" Visibility="Collapsed">
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+							<DatePicker x:Name="DpPurchaseFrom" Width="150" Height="40"
+                                        Grid.Column="0" Margin="0,0,10,0"/>
+							<DatePicker x:Name="DpPurchaseTo" Width="150" Height="40"
+                                        Grid.Column="1" Margin="0,0,12,0"/>
+							<Button Content="🔍  Filter" Grid.Column="2"
+                                    Style="{StaticResource GoldButton}" Height="40"
+                                    Click="BtnPurchaseFilter_Click"/>
+							<Button Grid.Column="3" Content="📥  Excel" HorizontalAlignment="Left"
+                                    Style="{StaticResource ExcelButton}" Height="40" Margin="12,0,0,0"
+                                    Click="BtnExportPurchases_Click"
+                                    ToolTip="Kirimlarni (tanlangan sana oralig'i) Excelga yuklash"/>
+							<Button Grid.Column="4" Content="➕  Yangi kirim"
+                                    Style="{StaticResource BlueButton}"
+                                    Height="40" Click="BtnAddPurchase_Click"/>
+						</Grid>
+						<Border Style="{StaticResource CardBorder}" Padding="22,16">
+							<DataGrid x:Name="DgPurchases"
+                                      AutoGenerateColumns="False"
+                                      Background="Transparent"
+                                      RowBackground="Transparent"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                      HeadersVisibility="Column"
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Single" FontSize="13"
+                                      MaxHeight="600"
+                                      MouseDoubleClick="DgPurchases_DoubleClick">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+									<DataGridTextColumn Header="FIRMA" Binding="{Binding SupplierName, Mode=OneWay}" Width="180"/>
+									<DataGridTextColumn Header="MAHSULOT" Binding="{Binding ItemCountDisplay, Mode=OneWay}" Width="90"/>
+									<DataGridTextColumn Header="JAMI" Binding="{Binding TotalDisplay, Mode=OneWay}" Width="130"/>
+									<DataGridTextColumn Header="TO'LANGAN" Binding="{Binding PaidDisplay, Mode=OneWay}" Width="130"/>
+									<DataGridTextColumn Header="QARZ" Binding="{Binding DebtDisplay, Mode=OneWay}" Width="130"/>
+									<DataGridTextColumn Header="HOLAT" Binding="{Binding StatusDisplay, Mode=OneWay}" Width="110"/>
+									<DataGridTextColumn Header="TO'LASH MUDDATI" Binding="{Binding DueDisplay, Mode=OneWay}" Width="130"/>
+									<DataGridTextColumn Header="SANA" Binding="{Binding CreatedDisplay, Mode=OneWay}" Width="150"/>
+									<DataGridTemplateColumn Header="AMALLAR" Width="110">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal">
+													<Button Content="📋" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource BlueButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Tafsilotlar"
+                                                            Click="BtnPurchaseDetails_Click" Tag="{Binding}"/>
+													<Button Content="🗑" Width="34" Height="30"
+                                                            Style="{StaticResource RedButton}"
+                                                            FontSize="14" Padding="0" ToolTip="O'chirish"
+                                                            Click="BtnDeletePurchase_Click" Tag="{Binding}"/>
+												</StackPanel>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+								</DataGrid.Columns>
+							</DataGrid>
+						</Border>
+					</StackPanel>
+
+					<!-- ══════════ SUPPLIERS (FIRMALAR) ══════════ -->
+					<StackPanel x:Name="PanelSuppliers" Style="{StaticResource PagePanel}" Visibility="Collapsed">
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+							<TextBox x:Name="TxtSupplierSearch"
+                                     Style="{StaticResource DarkTextBox}"
+                                     Height="42" Width="320"
+                                     HorizontalAlignment="Left"
+                                     TextChanged="TxtSupplierSearch_Changed"
+                                     Tag="🔍  Firma izlash..."/>
+							<StackPanel Grid.Column="1" Orientation="Horizontal">
+								<Button Content="📥  Excel" Style="{StaticResource ExcelButton}" Margin="0,0,10,0"
+                                        Height="42" Click="BtnExportSuppliers_Click"
+                                        ToolTip="Firmalar ro'yxatini (joriy filtr) Excelga yuklash"/>
+								<Button Content="➕  Yangi firma"
+                                        Style="{StaticResource GoldButton}"
+                                        Height="42" Click="BtnAddSupplier_Click"/>
+							</StackPanel>
+						</Grid>
+
+						<!-- ══════════ FIRMALAR STATISTIKASI ══════════ -->
+						<Grid Margin="0,0,0,18">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+							</Grid.ColumnDefinitions>
+
+							<Border Grid.Column="0" Margin="0,0,8,0" CornerRadius="16" Padding="18"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1"
+                                    BorderBrush="{StaticResource StatMoneyBorderBrush}"
+                                    Background="{StaticResource StatMoneyBgBrush}">
+								<StackPanel>
+									<TextBlock Text="🏭 JAMI FIRMALAR" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtSupplierStatCount" Text="0 ta"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBlueBrush}"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="1" Margin="6,0,6,0" CornerRadius="16" Padding="18"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1"
+                                    BorderBrush="{StaticResource StatDebtBorderBrush}"
+                                    Background="{StaticResource StatDebtBgBrush}">
+								<StackPanel>
+									<TextBlock Text="⚠️ BIZNING UMUMIY QARZ" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtSupplierStatDebt" Text="0 so'm"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentRedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+								</StackPanel>
+							</Border>
+
+							<Border Grid.Column="2" Margin="8,0,0,0" CornerRadius="16" Padding="18"
+                                    Effect="{StaticResource SoftShadow}" BorderThickness="1"
+                                    BorderBrush="{StaticResource StatRevenueBorderBrush}"
+                                    Background="{StaticResource StatRevenueBgBrush}">
+								<StackPanel>
+									<TextBlock Text="🔴 QARZDOR FIRMALAR" Style="{StaticResource StatLabel}"/>
+									<TextBlock x:Name="TxtSupplierStatDebtors" Text="0 ta"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentGoldLightBrush}"/>
+								</StackPanel>
+							</Border>
+						</Grid>
+
+						<Border Style="{StaticResource CardBorder}" Padding="22,16">
+							<DataGrid x:Name="DgSuppliers"
+                                      AutoGenerateColumns="False"
+                                      Background="Transparent"
+                                      RowBackground="Transparent"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource BorderBrush2}"
+                                      HeadersVisibility="Column"
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Single" FontSize="13"
+                                      MaxHeight="600">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
+									<DataGridTextColumn Header="FIRMA NOMI" Binding="{Binding Name}" Width="240"/>
+									<DataGridTextColumn Header="TELEFON" Binding="{Binding PhoneDisplay, Mode=OneWay}" Width="150"/>
+									<DataGridTextColumn Header="BIZNING QARZ" Binding="{Binding DebtDisplay, Mode=OneWay}" Width="150"/>
+									<DataGridTemplateColumn Header="HOLAT" Width="120">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<Border CornerRadius="6" Padding="9,4" HorizontalAlignment="Left">
+													<Border.Style>
+														<Style TargetType="Border">
+															<Setter Property="Background" Value="{StaticResource OkBgBrush}"/>
+															<Style.Triggers>
+																<DataTrigger Binding="{Binding HasDebt}" Value="True">
+																	<Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
+																</DataTrigger>
+															</Style.Triggers>
+														</Style>
+													</Border.Style>
+													<TextBlock FontSize="12" FontWeight="SemiBold">
+														<TextBlock.Style>
+															<Style TargetType="TextBlock">
+																<Setter Property="Text" Value="✅ Qarzsiz"/>
+																<Setter Property="Foreground" Value="{StaticResource OkTextBrush}"/>
+																<Style.Triggers>
+																	<DataTrigger Binding="{Binding HasDebt}" Value="True">
+																		<Setter Property="Text" Value="🔴 Qarz bor"/>
+																		<Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>
+																	</DataTrigger>
+																</Style.Triggers>
+															</Style>
+														</TextBlock.Style>
+													</TextBlock>
+												</Border>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+									<DataGridTemplateColumn Header="AMALLAR" Width="210">
+										<DataGridTemplateColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal">
+													<Button Content="💵" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource GoldButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Qarz to'lash"
+                                                            Click="BtnPaySupplierDebt_Click" Tag="{Binding}"/>
+													<Button Content="📜" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource GhostButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Kirim/to'lov tarixi"
+                                                            Click="BtnSupplierHistory_Click" Tag="{Binding}"/>
+													<Button Content="✏" Width="34" Height="30" Margin="0,0,6,0"
+                                                            Style="{StaticResource BlueButton}"
+                                                            FontSize="14" Padding="0" ToolTip="Tahrirlash"
+                                                            Click="BtnEditSupplier_Click" Tag="{Binding}"/>
+													<Button Content="🗑" Width="34" Height="30"
+                                                            Style="{StaticResource RedButton}"
+                                                            FontSize="14" Padding="0" ToolTip="O'chirish"
+                                                            Click="BtnDeleteSupplier_Click" Tag="{Binding}"/>
+												</StackPanel>
+											</DataTemplate>
+										</DataGridTemplateColumn.CellTemplate>
+									</DataGridTemplateColumn>
+								</DataGrid.Columns>
+							</DataGrid>
+						</Border>
+					</StackPanel>
+
+				</Grid>
+			</ScrollViewer>
+
+			<!-- ═══════════ YUKLANMOQDA OVERLAY (loading animatsiyasi) ═══════════ -->
+			<Grid x:Name="LoadingOverlay" Grid.Row="2" Background="#D90B1120"
+                  Visibility="Collapsed" Panel.ZIndex="100">
+				<Border Background="{StaticResource CardBgBrush}" CornerRadius="18" Padding="44,36"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
+                        Effect="{StaticResource SoftShadow}">
+					<StackPanel HorizontalAlignment="Center">
+						<Grid Width="64" Height="64" HorizontalAlignment="Center">
+							<Ellipse Width="64" Height="64" Stroke="#23314E" StrokeThickness="6"/>
+							<Ellipse Width="64" Height="64" Stroke="{StaticResource AccentGoldBrush}"
+                                     StrokeThickness="6" StrokeDashArray="3 1.2" StrokeDashCap="Round"
+                                     RenderTransformOrigin="0.5,0.5">
+								<Ellipse.RenderTransform>
+									<RotateTransform x:Name="SpinRotate" Angle="0"/>
+								</Ellipse.RenderTransform>
+							</Ellipse>
+						</Grid>
+						<TextBlock Text="Yuklanmoqda..." FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center" Margin="0,18,0,0"/>
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Grid>
+	</Grid>
+</Window>
